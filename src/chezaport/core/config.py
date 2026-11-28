@@ -2,6 +2,7 @@
 
 from enum import StrEnum
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -49,6 +50,14 @@ class Settings(BaseSettings):
     football_data_competition_codes: list[str] = Field(default_factory=lambda: ["PL"])
     public_api_rate_limit_per_minute: int = Field(default=120, ge=1, le=10_000)
     match_report_rate_limit_per_minute: int = Field(default=10, ge=1, le=1_000)
+    ads_enabled: bool = False
+    ads_provider: Literal["none", "adsense"] = "none"
+    ads_consent_platform_ready: bool = False
+    adsense_publisher_id: str | None = Field(default=None, pattern=r"^ca-pub-[0-9]{16}$")
+    adsense_slot_top_banner: str | None = Field(default=None, pattern=r"^[0-9]{8,16}$")
+    adsense_slot_sidebar: str | None = Field(default=None, pattern=r"^[0-9]{8,16}$")
+    adsense_slot_in_feed: str | None = Field(default=None, pattern=r"^[0-9]{8,16}$")
+    adsense_slot_bottom_banner: str | None = Field(default=None, pattern=r"^[0-9]{8,16}$")
     cors_allow_credentials: bool = False
     cors_allow_methods: list[str] = Field(
         default_factory=lambda: [

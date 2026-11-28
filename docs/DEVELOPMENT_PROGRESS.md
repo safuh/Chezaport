@@ -326,3 +326,23 @@ runtime configuration outside Git.
 - Head: `dfc52d97b16b56cc87e0611242e7cb3e02953438`
 - PR #2: open and still draft; 238 commits ahead of `main`, 0 behind; 118 changed files in the accumulated PR diff.
 - Do not merge yet. The latest CI and CodeQL checks pass, but the full accumulated 118-file diff still requires a final review before promotion.
+
+
+## Advertising and monetization foundation
+
+- Added an environment-driven Google AdSense integration that is disabled by
+  default and exposes only a validated public publisher ID and explicitly
+  configured ad-unit IDs.
+- Added responsive display placements at the top of the dashboard, in the
+  fixture feed, in the right rail, and near the footer. No interstitials,
+  autoplay video, forced redirects, or automatic ad injection are enabled.
+- Added an opt-in preference gate with allow, reject, and decide-later actions.
+  Ad scripts are not loaded unless a visitor opts in and the operator has
+  configured a valid publisher, ad-unit IDs, and consent-platform readiness.
+- Added a fail-closed consent-platform readiness flag. The included preference
+  dialog is not represented as a certified CMP; personalized ads for EEA, UK,
+  and Switzerland traffic require a Google-certified CMP integrated with IAB TCF.
+- Added a root-level ads.txt response and a first-party privacy disclosure.
+- Added API and dashboard regression tests. Actual monetization requires the
+  publisher's verified AdSense account, approved site, ad-unit IDs, and required
+  consent-platform integration in protected runtime configuration.

@@ -66,12 +66,35 @@ same origin, so a separate frontend server or CORS configuration is not needed
 for the standard local setup. If the database has no competition records, load
 approved provider data or the explicitly fictional demo dataset above.
 
+### Advertising and sponsorship
+
+The dashboard includes reserved placements for a top display banner, an
+in-feed unit, a right-rail unit, and a lower-page banner. Ad delivery is disabled
+by default. The optional Google AdSense adapter loads only after a visitor opts
+in and the operator configures a valid publisher ID and the relevant ad-unit
+IDs. Automatic ads, pop-ups, interstitials, autoplay video, and forced redirects
+are deliberately disabled so advertisements do not interrupt match analysis.
+
+Set ADS_ENABLED=true, ADS_PROVIDER=adsense, ADSENSE_PUBLISHER_ID, and one or
+more ADSENSE_SLOT_* values in the protected runtime environment after the site
+has been approved by the advertising provider. Keep
+ADS_CONSENT_PLATFORM_READY=false until the required certified consent platform
+is integrated and verified. Google requires a Google-certified CMP integrated
+with the IAB TCF for personalized ads served to visitors in the EEA, UK, and
+Switzerland. The included preference dialog is not a certified CMP and does not
+replace that integration. Never commit publisher account credentials or private
+API keys. The public configuration endpoint is
+GET /api/v1/monetization/ads; the seller declaration is served at /ads.txt
+only when the integration is enabled. Advertising and privacy choices are
+available from the dashboard footer.
+
 ## Public API
 
 All product endpoints are under `/api/v1`.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
+| GET | `/monetization/ads` | Public, non-secret advertising configuration |
 | GET | `/sports` | Active sports |
 | GET | `/competitions` | Competitions, optionally filtered by `sport_id` |
 | GET | `/countries` | Countries and territories |
