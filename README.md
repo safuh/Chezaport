@@ -68,12 +68,22 @@ approved provider data or the explicitly fictional demo dataset above.
 
 ### Advertising and sponsorship
 
-The dashboard includes reserved placements for a top display banner, an
-in-feed unit, a right-rail unit, and a lower-page banner. Ad delivery is disabled
-by default. The optional Google AdSense adapter loads only after a visitor opts
-in and the operator configures a valid publisher ID and the relevant ad-unit
-IDs. Automatic ads, pop-ups, interstitials, autoplay video, and forced redirects
-are deliberately disabled so advertisements do not interrupt match analysis.
+The dashboard includes responsive Adsterra in-page placements (top, in-feed,
+sidebar and footer) and an optional Google AdSense adapter. Ad delivery is
+operator-controlled through `ADS_ENABLED` and `ADS_PROVIDER`. Adsterra fixed
+in-page units do not use the AdSense CMP flag; AdSense remains gated on publisher
+configuration and the required consent integration. Popunders, social bars,
+interstitials, autoplay video and forced redirects remain disabled.
+
+1xPartners affiliate offers are separate from display ads. Links are configured
+per country and placement with `AFFILIATE_ENABLED=true` and the JSON
+`AFFILIATE_CAMPAIGNS` map. Only country codes supplied by a trusted edge header
+(`CF-IPCountry`, `CloudFront-Viewer-Country` or `X-Vercel-IP-Country`) are used;
+unknown GEOs receive no affiliate offer. The redirect endpoint validates the
+configured 1xPartners host and logs click events. Use a CDN/proxy that sets a
+trusted country header in front of the Render service before enabling GEO-based
+affiliate placements. Conversion and commission reporting remain in the partner
+portal; application click logs are not a substitute for partner attribution.
 
 The publisher ID may be configured independently of ad delivery so that
 `/ads.txt` is published while ads remain disabled. Keep `ADS_ENABLED=false` and

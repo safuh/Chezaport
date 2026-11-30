@@ -1,12 +1,65 @@
-"""Public, non-secret advertising configuration endpoints.
+"""Public advertising and GEO-aware affiliate monetization endpoints.
 
-Ad delivery is controlled by the operator. Only configured publisher and ad-unit IDs
-are exposed to the browser; Adsterra in-page placements load automatically.
+Affiliate destinations are operator-configured per country and placement. The
+application only redirects to the approved 1xPartners tracking host; it never
+accepts an arbitrary destination from a visitor.
 """
 
-from fastapi import APIRouter, Request
+import hmac
+import logging
+from urllib.parse import urlparse
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 
 router = APIRouter(tags=["Monetization"])
+logger = logging.getLogger(__name__)
+
+AFFILIATE_PLACEMENTS = {
+    "homepage_header",
+    "match_predictions",
+    "fixture_analysis",
+    "competition_page",
+    "mobile_banner",
+}
+AFFILIATE_HOSTS = {"szxfyykhub2g.com"}
+
+
+def _country_code(request: Request) -> str | None:
+    """Read GEO only from a trusted edge that proves possession of a shared secret."""
+    token = request.app.state.settings.affiliate_geo_token
+    supplied = request.headers.get("x-chezaport-geo-token", "")
+    if not token or not hmac.compare_digest(token, supplied):
+        return None
+    for header in ("cf-ipcountry", "cloudfront-viewer-country", "x-vercel-ip-country"):
+        value = request.headers.get(header, "").strip().upper()
+        if len(value) == 2 and value.isalpha() and value != "XX":
+            return value
+    return None
+
+
+def _eligible_links(request: Request) -> tuple[str | None, dict[str, str]]:
+    settings = request.app.state.settings
+    if not settings.affiliate_enabled:
+        return None, {}
+    country = _country_code(request)
+    if country is None:
+        return None, {}
+    campaigns = settings.affiliate_campaigns
+    country_links = campaigns.get(country, {})
+    eligible: dict[str, str] = {}
+    for placement, destination in country_links.items():
+        if placement not in AFFILIATE_PLACEMENTS:
+            continue
+        parsed = urlparse(destination)
+        if (
+            parsed.scheme == "https"
+            and parsed.hostname in AFFILIATE_HOSTS
+            and not parsed.username
+            and not parsed.password
+        ):
+            eligible[placement] = destination
+    return country, eligible
 
 
 @router.get("/monetization/ads", summary="Public advertising configuration")
@@ -59,3 +112,39 @@ async def get_ad_configuration(request: Request) -> dict[str, object]:
         "consent_platform_ready": settings.ads_consent_platform_ready,
         "automatic_ads": bool(enabled and settings.ads_provider == "adsterra"),
     }
+
+
+@router.get("/monetization/affiliates", summary="Eligible affiliate placements")
+async def get_affiliate_configuration(
+    request: Request, response: Response
+) -> dict[str, object]:
+    """Expose only placements eligible for the request's edge-resolved country."""
+    response.headers["Cache-Control"] = "private, no-store"
+    country, links = _eligible_links(request)
+    api_prefix = request.app.state.settings.api_prefix.rstrip("/")
+    return {
+        "enabled": bool(links),
+        "country": country,
+        "placements": {
+            placement: f"{api_prefix}/v1/monetization/affiliate/{placement}"
+            for placement in links
+        },
+    }
+
+
+@router.get("/monetization/affiliate/{placement}", include_in_schema=False)
+async def redirect_affiliate(request: Request, placement: str) -> RedirectResponse:
+    """Record a click and redirect only when the visitor GEO is campaign-eligible."""
+    if placement not in AFFILIATE_PLACEMENTS:
+        raise HTTPException(status_code=404, detail="Affiliate placement not found")
+    country, links = _eligible_links(request)
+    destination = links.get(placement)
+    if destination is None:
+        raise HTTPException(status_code=404, detail="No affiliate campaign is eligible here")
+    logger.info(
+        "affiliate_click",
+        extra={"affiliate_country": country, "affiliate_placement": placement},
+    )
+    return RedirectResponse(
+        destination, status_code=302, headers={"Cache-Control": "private, no-store"}
+    )

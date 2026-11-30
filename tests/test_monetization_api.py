@@ -3,6 +3,10 @@ from fastapi.testclient import TestClient
 from chezaport.app import create_app
 from chezaport.core.config import Settings
 
+GEO_TOKEN = "test-geo-token-value-that-is-long-enough"
+GEO_HEADERS_KE = {"CF-IPCountry": "KE", "X-Chezaport-Geo-Token": GEO_TOKEN}
+GEO_HEADERS_UG = {"CF-IPCountry": "UG", "X-Chezaport-Geo-Token": GEO_TOKEN}
+
 
 def make_settings(**overrides: object) -> Settings:
     return Settings(
@@ -169,3 +173,77 @@ def test_invalid_adsense_publisher_id_is_rejected() -> None:
             ads_provider="adsense",
             adsense_publisher_id="ca-pub-not-a-valid-id",
         )
+
+
+def test_affiliate_links_are_only_exposed_for_edge_resolved_eligible_geo() -> None:
+    settings = make_settings(
+        affiliate_enabled=True,
+        affiliate_geo_token=GEO_TOKEN,
+        affiliate_campaigns={
+            "KE": {
+                "homepage_header": "https://szxfyykhub2g.com/L?tag=kenya_header",
+                "match_predictions": "https://szxfyykhub2g.com/L?tag=kenya_predictions",
+                "unknown_slot": "https://szxfyykhub2g.com/L?tag=ignored",
+                "bad_host": "https://example.com/not-our-partner",
+            },
+            "UG": {"homepage_header": "https://szxfyykhub2g.com/L?tag=uganda"},
+        },
+    )
+    with TestClient(create_app(settings)) as client:
+        unknown_geo = client.get("/api/v1/monetization/affiliates")
+        forged_geo = client.get(
+            "/api/v1/monetization/affiliates", headers={"CF-IPCountry": "KE"}
+        )
+        kenya = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_KE)
+        uganda = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_UG)
+
+    assert unknown_geo.json() == {"enabled": False, "country": None, "placements": {}}
+    assert forged_geo.json() == {"enabled": False, "country": None, "placements": {}}
+    assert kenya.json() == {
+        "enabled": True,
+        "country": "KE",
+        "placements": {
+            "homepage_header": "/api/v1/monetization/affiliate/homepage_header",
+            "match_predictions": "/api/v1/monetization/affiliate/match_predictions",
+        },
+    }
+    assert uganda.json()["placements"] == {
+        "homepage_header": "/api/v1/monetization/affiliate/homepage_header"
+    }
+
+
+def test_affiliate_redirect_uses_only_configured_campaign_destination() -> None:
+    settings = make_settings(
+        affiliate_enabled=True,
+        affiliate_geo_token=GEO_TOKEN,
+        affiliate_campaigns={
+            "KE": {
+                "homepage_header": "https://szxfyykhub2g.com/L?tag=kenya_header",
+            }
+        },
+    )
+    with TestClient(create_app(settings)) as client:
+        blocked = client.get(
+            "/api/v1/monetization/affiliate/homepage_header", follow_redirects=False
+        )
+        redirected = client.get(
+            "/api/v1/monetization/affiliate/homepage_header",
+            headers=GEO_HEADERS_KE,
+            follow_redirects=False,
+        )
+        unknown_placement = client.get(
+            "/api/v1/monetization/affiliate/arbitrary",
+            headers=GEO_HEADERS_KE,
+        )
+
+    assert blocked.status_code == 404
+    assert redirected.status_code == 302
+    assert redirected.headers["location"] == "https://szxfyykhub2g.com/L?tag=kenya_header"
+    assert unknown_placement.status_code == 404
+
+
+def test_affiliate_campaigns_are_disabled_by_default() -> None:
+    with TestClient(create_app(make_settings())) as client:
+        response = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_KE)
+
+    assert response.json() == {"enabled": False, "country": None, "placements": {}}

@@ -46,6 +46,14 @@
     @media(max-width:600px){.ai-candidates{grid-template-columns:1fr}}
     @media(max-width:950px){.layout{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.controls{width:100%}.control{flex:1;min-width:130px}}
     @media(max-width:600px){.shell{padding:18px 13px 34px}.topbar{margin-bottom:24px}.status{font-size:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:14px}.stat strong{font-size:25px}.panel{padding:14px}.fixture{grid-template-columns:62px minmax(0,1fr) auto;gap:8px;padding:10px}.fixture-teams{font-size:11px}.footer{flex-direction:column}.controls{display:grid;grid-template-columns:1fr 1fr}.control{min-width:0}}
+    .affiliate-slot{margin:12px 0}
+    .affiliate-slot--mobile{display:none}
+    .affiliate-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line,#dbe3ec);border-radius:12px;background:var(--panel,#fff)}
+    .affiliate-disclosure{display:block;width:100%;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#64748b)}
+    .affiliate-title{font-size:13px;color:var(--text,#172033)}
+    .affiliate-link{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border-radius:8px;background:#1769aa;color:white;text-decoration:none;font-weight:700;font-size:12px}
+    .affiliate-slot[hidden]{display:none}
+    @media(max-width:600px){.affiliate-slot--mobile{display:block}}
   </style>
 </head>
 <body>
@@ -72,6 +80,7 @@
       </section>
     </section>
     <section class="ad-slot ad-slot--top" data-ad-placement="top_banner" aria-label="Advertisement"><span class="ad-label">Advertisement</span></section>
+    <section class="affiliate-slot" data-affiliate-placement="homepage_header" hidden></section>
     <section class="stats" aria-label="Season summary">
       <article class="stat"><span>Played</span><strong id="played">—</strong><small>Completed fixtures</small></article>
       <article class="stat"><span>Goals</span><strong id="goals">—</strong><small>Across completed matches</small></article>
@@ -83,18 +92,21 @@
         <section class="panel"><div class="panel-head"><h2>League table</h2><small id="tableCaption">Select a competition season</small></div><div class="table-wrap" id="standings"><div class="empty">Loading standings…</div></div></section>
         <section class="panel"><div class="panel-head"><h2>Fixtures & results</h2><small id="fixtureCaption">Recent and upcoming</small><div class="tabs" role="group" aria-label="Fixture filter"><button class="active" data-filter="all">All</button><button data-filter="upcoming">Upcoming</button><button data-filter="played">Results</button></div></div><div class="fixture-list" id="fixtures"><div class="empty">Loading fixtures…</div></div></section>
         <section class="ad-slot ad-slot--inline" data-ad-placement="in_feed" aria-label="Advertisement"><span class="ad-label">Advertisement</span></section>
+        <section class="affiliate-slot" data-affiliate-placement="match_predictions" hidden></section>
+        <section class="affiliate-slot" data-affiliate-placement="fixture_analysis" hidden></section>
       </div>
       <aside class="stack">
         <section class="panel"><div class="panel-head"><h2>Team intelligence</h2><small>Season performance</small></div><select class="team-select" id="team"><option value="">Choose a club</option></select><div id="teamStats"><div class="empty" style="margin-top:12px">Select a club to explore its season.</div></div><div class="panel-head" style="margin-top:18px"><h3>Player contributions</h3><select class="team-select" id="teamContributionMetric" aria-label="Team contribution metric"><option value="goals">Goals</option><option value="assists">Assists</option><option value="appearances">Appearances</option><option value="starts">Starts</option></select></div><div id="teamContributions" aria-live="polite"><div class="empty">Select a club to see historical player contributions.</div></div></section>
         <section class="ad-slot ad-slot--sidebar" data-ad-placement="sidebar" aria-label="Advertisement"><span class="ad-label">Advertisement</span></section>
         <section class="panel"><div class="panel-head"><h2>Match centre</h2><small>Fixture details</small></div><div id="matchDetail" class="empty">Select a fixture to inspect match details.</div></section>
         <section class="panel"><div class="panel-head"><h2>Data quality</h2><small id="qualityStatus">Checking records…</small></div><div id="dataQuality" aria-live="polite"><div class="empty">Checking canonical sports records…</div></div><p class="subtle" style="margin:12px 0 0">Automated database integrity checks; source data is not independently verified.</p></section>
-        <section class="panel"><div class="panel-head"><h2>Season snapshot</h2><small>Competition analytics</small></div><div id="snapshot" class="empty">Select a competition season to see its scoring profile.</div></section>
+        <section class="panel"><div class="panel-head"><h2>Season snapshot</h2><small>Competition analytics</small></div><div id="snapshot" class="empty">Select a competition season to see its scoring profile.</div><section class="affiliate-slot" data-affiliate-placement="competition_page" hidden></section></section>
         <section class="panel"><div class="panel-head"><h2>Player leaderboard</h2><select class="team-select" id="playerMetric" aria-label="Player leaderboard metric"><option value="goals">Goals</option><option value="assists">Assists</option><option value="appearances">Appearances</option></select></div><div id="playerLeaderboard" class="empty">Select a competition season to load player rankings.</div></section>
         <section class="panel"><div class="panel-head"><h2>Player intelligence</h2><small id="playerHistoryCaption">Select a player above</small></div><div id="playerCareer" aria-live="polite"><div class="empty">Choose a player to inspect career history.</div></div><div class="panel-head" style="margin-top:16px"><h3>Match-by-match history</h3></div><div id="playerHistory" class="empty">Choose a player from the leaderboard to inspect match-by-match details.</div></section>
       </aside>
     </section>
     <section class="ad-slot ad-slot--bottom" data-ad-placement="bottom_banner" aria-label="Advertisement"><span class="ad-label">Advertisement</span></section>
+    <section class="affiliate-slot affiliate-slot--mobile" data-affiliate-placement="mobile_banner" hidden></section>
     <footer class="footer"><span>CHEZAPORT · Independent sports information and analysis</span><span><span id="dataAttribution">Synthetic demonstration data · not a live provider feed</span> · <a class="link" href="/docs" target="_blank" rel="noopener">API documentation</a> · <a class="link" href="/privacy">Advertising & privacy</a></span></footer>
   </main>
 <script>
@@ -426,6 +438,23 @@
     }
   }
   let adConfig=null;
+  async function setupAffiliatePlacements(){
+    let config;
+    try{config=await get('/monetization/affiliates')}catch{return}
+    if(!config?.enabled||!config.placements)return;
+    document.querySelectorAll('[data-affiliate-placement]').forEach(slot=>{
+      const placement=slot.dataset.affiliatePlacement;
+      const href=config.placements[placement];
+      if(!href)return;
+      const card=document.createElement('div');card.className='affiliate-card';
+      const disclosure=textElement('span','affiliate-disclosure','Sponsored partner · 18+ only · Gambling involves risk');
+      const title=textElement('strong','affiliate-title','Partner information');
+      const link=document.createElement('a');link.className='affiliate-link';link.href=href;
+      link.textContent='Sponsored partner information';link.rel='sponsored nofollow noopener';
+      link.target='_blank';
+      card.append(disclosure,title,link);slot.replaceChildren(card);slot.hidden=false;
+    });
+  }
   function hideAdSlots(){document.querySelectorAll('[data-ad-placement]').forEach(slot=>{slot.classList.remove('is-active');slot.replaceChildren()})}
   function renderAdSlots(){
     if(!adConfig?.enabled)return;
@@ -501,6 +530,7 @@
     renderAdSlots();
   }
   setupAdvertising();
+  setupAffiliatePlacements();
   init();
 })();
 </script>

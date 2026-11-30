@@ -81,91 +81,64 @@ Official guides:
 - https://support.google.com/publisherpolicies/answer/10437963
 - https://support.google.com/adsense/answer/13554020
 
-## 1xPartners onboarding: due diligence before promotion
+## 1xPartners affiliate integration
 
-The public 1xPartners website at https://1xpartners.com links its Register / Become a
-partner buttons to the supplied multi.1xpartners.com platform. The affiliate platform is the
-correct first-party route; use the official homepage if a direct deep link does not load:
-https://multi.1xpartners.com/partner
+The authenticated partner portal was accessed in the publisher's existing Brave session.
+Chezaport's website entry was selected and the portal successfully generated five active
+USD tracking links for the Kenya campaign. Website ID: `6426458`. Generated link IDs began
+at `7252716`; the dashboard listed the generated records as active.
 
-I could not complete an inspection of the authenticated dashboard in Brave because the
-Desktop Commander connection dropped during browser navigation. No credentials, payout
-details or account-specific values were read or changed.
+| Placement | SubID |
+|---|---|
+| Homepage header | `kenya_header` |
+| Match predictions | `kenya_match_predictions` |
+| Fixture analysis | `kenya_fixture_analysis` |
+| Competition analytics | `kenya_competition_page` |
+| Mobile banner | `kenya_mobile_banner` |
 
-### What 1xPartners publicly advertises
+The corresponding tracking URLs are stored in Render's `AFFILIATE_CAMPAIGNS` environment
+variable, not in frontend source. The API exposes `/api/v1/monetization/affiliates` and a
+placement-specific redirect at `/api/v1/monetization/affiliate/{placement}`. Only links
+configured for the request's edge-resolved country are returned. Unknown GEOs, unsupported
+placements, invalid destinations and countries without configured campaigns fail closed.
+The redirect validates HTTPS and the 1xPartners tracking hostname and emits an
+`affiliate_click` structured log event with country and placement. Partner conversion,
+registration and commission reporting remains authoritative in the 1xPartners dashboard.
 
-Its public FAQ states:
-- Cooperation models: RevShare, CPA and Hybrid. The FAQ gives 15-40% RevShare depending on
-  geography and referred-player volume; the homepage headline advertises up to 45%. Treat the
-  exact Kenya rate as negotiable and obtain it in the written offer.
-- RevShare has negative commission / negative carryover. Understand how losses, chargebacks,
-  player value and negative balances roll forward before signing.
-- Minimum withdrawal: USD 30; the public FAQ says automatic payouts are processed every Tuesday.
-- Default account limit: one partner account.
-- Public FAQ says account access is normally provided within 24 hours and a personal manager
-  contacts the partner within 48 hours.
-- It says traffic sources are generally accepted except intellectual-property violations,
-  incentivised traffic and fraudulent traffic.
+The publisher confirmed that Kenya's relevant approvals have been completed. That is an
+operator-provided compliance assertion; the underlying licence, GRA approval and KFCB
+classification documents were not independently inspected in this development session.
+Keep the Kenya campaign limited to the approved operator, product, destination domain,
+creative and audience conditions. Do not extrapolate Kenya approval to another country.
+Add a country to `AFFILIATE_CAMPAIGNS` only after its campaign GEO, operator licence,
+advertising approval, creative classification and local audience restrictions are confirmed.
 
-These are the program's published claims, not a guarantee of acceptance, Kenya eligibility,
-payment availability or the terms offered to this publisher. Confirm everything in the current
-contract and the authenticated dashboard.
+### Runtime configuration
 
-### Recommended onboarding sequence
+Set these protected Render variables (the JSON value is a single environment variable):
 
-1. Start from the official 1xPartners homepage and choose Register / Become a partner. Use the
-   supplied multi.1xpartners.com partner page only after confirming the browser address bar ends
-   exactly in 1xpartners.com.
-2. Register once using the legal publisher / business identity, a controlled business email,
-   correct country, and a payout method held in the same legal name. Do not create duplicate
-   accounts.
-3. Describe Chezaport accurately: independent football information and statistical analysis;
-   provide the live website URL, actual traffic channels, target territories, audience age profile,
-   planned placements and current audience metrics. Do not invent traffic volume or claim
-   audiences you do not have.
-4. Complete identity/business and payment verification only inside the confirmed first-party
-   portal. Enable account security protections available to you; use a unique password and
-   protect the registered email account with MFA.
-5. When the manager contacts you, request the Kenya-specific written commercial offer:
-   RevShare percentage, CPA qualifying event and rate, Hybrid calculation, negative carryover,
-   attribution window, cookie duration, cross-device attribution, excluded traffic, sub-ID
-   support, payment method, currency, minimum payout, fees, payout schedule, tax treatment,
-   account suspension and termination provisions.
-6. Request approved creatives and the current list of eligible countries, products and domains.
-   Ask for written confirmation whether 1xBet can be promoted to Kenyan visitors and provide
-   the current Kenyan operating licence and GRA approval evidence for the exact destination URL.
-7. Only after legal approval, generate a campaign-specific tracking link and SubID for each
-   Chezaport placement. Ask the manager whether server-to-server postbacks are supported and
-   request the integration specification. Test clicks and conversion attribution before launch.
-8. Keep links, banners and affiliate redirects disabled until the legal and partner checks are
-   documented. Do not use cloaking, forced redirects, pop-unders, incentivised registrations,
-   misleading odds, guaranteed-win claims or promotions directed at minors.
+```dotenv
+AFFILIATE_ENABLED=true
+AFFILIATE_CAMPAIGNS={"KE":{"homepage_header":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_header&site=6426458&ad=2804","match_predictions":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_match_predictions&site=6426458&ad=2804","fixture_analysis":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_fixture_analysis&site=6426458&ad=2804","competition_page":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_competition_page&site=6426458&ad=2804","mobile_banner":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_mobile_banner&site=6426458&ad=2804"}}
+```
 
-### Kenya-specific stop condition — do not promote 1xBet yet
+The current public Render hostname is `chezaport-web.onrender.com`. The affiliate API does not
+infer a visitor's country from that hostname or from a user-supplied query parameter. For
+production GEO routing, put the site behind a trusted CDN/proxy that supplies a country header
+such as Cloudflare `CF-IPCountry`, and inject `X-Chezaport-Geo-Token` using a Worker secret.
+The repository includes `cloudflare/chezaport-geo-worker.js` as the origin proxy. Route the
+custom domain through that Worker, set its `CHEZAPORT_GEO_TOKEN` secret to the same value as
+Render `AFFILIATE_GEO_TOKEN`, and keep the Render origin as `chezaport-web.onrender.com`.
+The Worker overwrites visitor-supplied GEO headers with Cloudflare edge country data. Without
+the Worker route and matching secret, affiliate placements remain hidden and redirects return
+404. Do not configure an all-country fallback to a Kenya campaign. Do not configure an all-country fallback to a Kenya campaign.
 
-A current report of the Gambling Regulatory Authority's 2 November 2026 2026/27 clearance list
-states that 1xBet was not among the 11 operators listed at that date. Older 2025/26 licence
-references are not proof of a current 2026/27 licence. This is a material reason to keep all
-Kenya-targeted 1xBet links and creatives disabled until the Gambling Regulatory Authority
-confirms in writing that the operator and exact destination domain are currently licensed and
-authorised. Confirm directly with GRA; do not rely solely on an affiliate manager or old licence
-number. This is a legal compliance gate, not an assumption that the status can never change.
+Display advertising and affiliate marketing are independent revenue channels. Adsterra fixed
+in-page units remain separate from 1xPartners referrals. The affiliate disclosure is visible
+on every offer. Do not enable popunders, social bars, forced redirects, incentivised traffic,
+misleading odds, guaranteed-win claims or promotions directed at minors.
 
-Kenya's Gambling Control (Advertising) Regulations, 2026 require written Authority approval
-for gambling advertisements at least seven days before the planned start, and approved digital
-advertisements must be classified by the Kenya Film Classification Board before distribution.
-Media owners/platforms must ensure both approval and classification. The regulations specify
-warnings and operator details, restrict audiences, prohibit calls to action and prohibit content
-that appeals to minors. Ask Kenyan counsel and GRA to determine whether each affiliate link,
-editorial placement, native advert or banner is an advertisement requiring approval.
-
-Official / primary references:
-- 1xPartners public program and FAQ: https://1xpartners.com/
-- Partner registration platform: https://multi.1xpartners.com/partner
-- Kenya Gambling Control Act: https://kenyalaw.org/akn/ke/act/2025/14/
-- Kenya Gambling Control (Advertising) Regulations, 2026:
-  https://kenyalaw.org/akn/ke/act/ln/2026/114/eng@2026-06-29
-- GRA website: https://gra.go.ke/
+Partner portal: https://multi.1xpartners.com/partner
 
 ## Release gates
 
@@ -173,5 +146,5 @@ Official / primary references:
 - No forecast is emitted below the sample threshold.
 - The endpoint is read-only and only uses matches before kick-off.
 - The UI labels the engine as statistical and experimental, not a real LLM.
-- No affiliate promotion is active without verified territory rights and written compliance.
-- Ad delivery remains off until publisher approval and consent requirements are satisfied.
+- Affiliate placements are only delivered for explicitly configured, trusted GEOs and approved campaigns.
+- AdSense delivery remains gated on publisher approval and the required consent integration; Adsterra fixed in-page units are independently operator-enabled.
