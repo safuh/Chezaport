@@ -74,7 +74,6 @@ def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() ->
     assert body["consent_required"] is False
 
 
-
 def test_adsterra_stays_disabled_until_publisher_snippets_are_verified() -> None:
     settings = make_settings(
         ads_enabled=True,
@@ -89,7 +88,6 @@ def test_adsterra_stays_disabled_until_publisher_snippets_are_verified() -> None
     assert body["provider"] == "none"
     assert body["slots"] == {}
     assert body["automatic_ads"] is False
-
 
 
 def test_adsterra_requires_a_publisher_native_unit_key() -> None:
@@ -267,13 +265,10 @@ def test_affiliate_redirect_uses_only_configured_campaign_destination() -> None:
     assert unknown_placement.status_code == 404
 
 
-
 def test_affiliate_campaign_is_rejected_without_partner_host_allowlist() -> None:
     settings = make_settings(
         affiliate_enabled=True,
-        affiliate_campaigns={
-            "KE": {"homepage_header": "https://affiliate.example/L?tag=kenya"}
-        },
+        affiliate_campaigns={"KE": {"homepage_header": "https://affiliate.example/L?tag=kenya"}},
     )
     with TestClient(create_app(settings)) as client:
         response = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_KE)
