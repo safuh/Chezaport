@@ -308,6 +308,9 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert "loadFixture" in dashboard.text
     assert "getAllFixtures" in dashboard.text
     assert "state.fixtures=fixtures;" in dashboard.text
+    assert "grid-template-columns:minmax(0,1fr)" in dashboard.text
+    assert "grid-template-columns:repeat(3,minmax(0,1fr))" in dashboard.text
+    assert "grid-template-columns:repeat(2,minmax(0,1fr))" in dashboard.text
     assert "state.fixtures=fixtures.items||[];" not in dashboard.text
     assert "/fixtures?upcoming_only=true&limit=12" in dashboard.text
     assert "all competitions" in dashboard.text
