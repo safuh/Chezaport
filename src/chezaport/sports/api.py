@@ -45,11 +45,11 @@ from chezaport.sports.services.analytics import (
     calculate_team_season_comparison,
     calculate_team_season_statistics,
 )
+from chezaport.sports.services.prediction_engine import build_fixture_forecast
 from chezaport.sports.services.match_report_persistence import (
     backfill_cached_fixture_reports,
     replace_canonical_fixture_report,
 )
-from chezaport.sports.services.prediction_engine import build_fixture_forecast
 from chezaport.sports.services.player_intelligence import (
     build_player_career,
     build_team_player_contributions,
@@ -1804,7 +1804,10 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
     if kickoff.tzinfo is None:
         kickoff = kickoff.replace(tzinfo=UTC)
     if fixture.status != "scheduled" or kickoff <= datetime.now(UTC):
-        raise HTTPException(status_code=409, detail="Forecasts are available for future scheduled fixtures only")
+        raise HTTPException(
+            status_code=409,
+            detail="Forecasts are available for future scheduled fixtures only",
+        )
 
     home = aliased(Team)
     away = aliased(Team)
@@ -1850,7 +1853,12 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
             ).order_by(Fixture.kickoff_at.desc(), Fixture.id.desc()).limit(5)
         )).all())
         if not fixture_ids:
-            return {"status": "unavailable", "source_matches": 0, "candidates": [], "note": "No previous completed fixtures are available."}
+            return {
+                "status": "unavailable",
+                "source_matches": 0,
+                "candidates": [],
+                "note": "No previous completed fixtures are available.",
+            }
         player_mapping = aliased(ExternalIDMapping)
         team_mapping = aliased(ExternalIDMapping)
         participation = FixturePlayerParticipation
@@ -1861,9 +1869,23 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
                 Player.position.label("position"),
                 func.count(participation.id).label("starts"),
             )
-            .join(player_mapping, (player_mapping.entity_type == "player") & (player_mapping.entity_id == Player.id))
-            .join(participation, (participation.provider == player_mapping.provider) & (participation.player_external_id == player_mapping.external_id))
-            .join(team_mapping, (team_mapping.provider == participation.provider) & (team_mapping.entity_type == "team") & (team_mapping.entity_id == team_id) & (team_mapping.external_id == participation.team_external_id))
+            .join(
+                player_mapping,
+                (player_mapping.entity_type == "player")
+                & (player_mapping.entity_id == Player.id),
+            )
+            .join(
+                participation,
+                (participation.provider == player_mapping.provider)
+                & (participation.player_external_id == player_mapping.external_id),
+            )
+            .join(
+                team_mapping,
+                (team_mapping.provider == participation.provider)
+                & (team_mapping.entity_type == "team")
+                & (team_mapping.entity_id == team_id)
+                & (team_mapping.external_id == participation.team_external_id),
+            )
             .where(participation.fixture_id.in_(fixture_ids), participation.is_starter.is_(True))
             .group_by(Player.id, Player.display_name, Player.position)
             .order_by(func.count(participation.id).desc(), Player.display_name.asc())
@@ -1883,7 +1905,10 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
             "status": "partial" if len(candidates) < 7 else "historical_candidates",
             "source_matches": len(fixture_ids),
             "candidates": candidates,
-            "note": "Historical provider-linked starters only. Not a confirmed XI; injuries, suspensions and tactical changes are not modelled.",
+            "note": (
+                "Historical provider-linked starters only. Not a confirmed XI; injuries, "
+                "suspensions and tactical changes are not modelled."
+            ),
         }
 
     home_selection = await recent_starters(fixture.home_team_id)
@@ -1901,7 +1926,11 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
         },
         "forecast": forecast,
         "team_selection": {"home": home_selection, "away": away_selection},
-        "disclaimer": "Experimental statistical information, not an LLM response, confirmed team sheet, betting recommendation or guarantee. Probabilities are not yet independently back-tested or calibrated.",
+        "disclaimer": (
+            "Experimental statistical information, not an LLM response, confirmed team "
+            "sheet, betting recommendation or guarantee. Probabilities are not yet "
+            "independently back-tested or calibrated."
+        ),
     }
 
 async def _validate_competition_season(
