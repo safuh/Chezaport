@@ -134,9 +134,15 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                 response.headers.setdefault(
                     "Content-Security-Policy",
                     "default-src 'self'; base-uri 'self'; object-src 'none'; "
-                    "frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; "
-                    "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-                    "connect-src 'self'",
+                    "frame-ancestors 'none'; form-action 'self'; "
+                    "img-src 'self' data: https://bauval.org https://*.bauval.org "
+                    "https://static.nresystems.com https://cdn.cloudvideosa.com; "
+                    "script-src 'self' 'unsafe-inline' https://bauval.org https://*.bauval.org "
+                    "https://static.nresystems.com https://cdn.cloudvideosa.com; "
+                    "frame-src 'self' https://bauval.org https://*.bauval.org "
+                    "https://cdn.cloudvideosa.com; "
+                    "connect-src 'self' https://bauval.org https://*.bauval.org "
+                    "https://static.nresystems.com https://cdn.cloudvideosa.com",
                 )
             if request.url.scheme == "https":
                 response.headers.setdefault(

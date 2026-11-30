@@ -31,7 +31,11 @@ def test_security_headers_are_applied_to_public_responses() -> None:
     assert api_response.headers["Permissions-Policy"] == "camera=(), microphone=(), geolocation=()"
     assert api_response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
     assert api_response.headers["Cross-Origin-Resource-Policy"] == "same-origin"
-    assert "frame-ancestors 'none'" in dashboard_response.headers["Content-Security-Policy"]
+    csp = dashboard_response.headers["Content-Security-Policy"]
+    assert "frame-ancestors 'none'" in csp
+    assert "script-src 'self' 'unsafe-inline' https://bauval.org" in csp
+    assert "frame-src 'self' https://bauval.org" in csp
+    assert "https://cdn.cloudvideosa.com" in csp
 
 
 def test_request_id_is_generated_and_returned() -> None:
