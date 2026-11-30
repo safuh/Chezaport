@@ -69,12 +69,12 @@ def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() ->
         "top_banner": {"key": "627338649fffaae68b07e76f96c74822", "width": 468, "height": 60},
         "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"},
         "sidebar": {"key": "89c8dcad6c478259fe0caf587a4d56eb", "width": 300, "height": 250},
-        "sidebar_compact": {
-                "key": "90c72744674b1e05ba38c56eb48a71b1", "width": 160, "height": 300
-            },
+        "sidebar_compact": {"key": "90c72744674b1e05ba38c56eb48a71b1", "width": 160, "height": 300},
         "sidebar_skyscraper": {
-                "key": "55db532dba29fff7f2881865cea244e8", "width": 160, "height": 600
-            },
+            "key": "55db532dba29fff7f2881865cea244e8",
+            "width": 160,
+            "height": 600,
+        },
         "bottom_banner": {"key": "a70b8e292e9c72c3c0659f53afc97753", "width": 728, "height": 90},
         "mobile_banner": {"key": "147a4c6f039ff550dee455f0edcb6bfb", "width": 320, "height": 50},
     }
@@ -189,9 +189,7 @@ def test_affiliate_links_are_only_exposed_for_edge_resolved_eligible_geo() -> No
     )
     with TestClient(create_app(settings)) as client:
         unknown_geo = client.get("/api/v1/monetization/affiliates")
-        forged_geo = client.get(
-            "/api/v1/monetization/affiliates", headers={"CF-IPCountry": "KE"}
-        )
+        forged_geo = client.get("/api/v1/monetization/affiliates", headers={"CF-IPCountry": "KE"})
         kenya = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_KE)
         uganda = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_UG)
 

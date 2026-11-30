@@ -80,10 +80,14 @@ async def get_ad_configuration(request: Request) -> dict[str, object]:
             "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"},
             "sidebar": {"key": "89c8dcad6c478259fe0caf587a4d56eb", "width": 300, "height": 250},
             "sidebar_compact": {
-                "key": "90c72744674b1e05ba38c56eb48a71b1", "width": 160, "height": 300
+                "key": "90c72744674b1e05ba38c56eb48a71b1",
+                "width": 160,
+                "height": 300,
             },
             "sidebar_skyscraper": {
-                "key": "55db532dba29fff7f2881865cea244e8", "width": 160, "height": 600
+                "key": "55db532dba29fff7f2881865cea244e8",
+                "width": 160,
+                "height": 600,
             },
             "bottom_banner": {
                 "key": "a70b8e292e9c72c3c0659f53afc97753",
@@ -115,9 +119,7 @@ async def get_ad_configuration(request: Request) -> dict[str, object]:
 
 
 @router.get("/monetization/affiliates", summary="Eligible affiliate placements")
-async def get_affiliate_configuration(
-    request: Request, response: Response
-) -> dict[str, object]:
+async def get_affiliate_configuration(request: Request, response: Response) -> dict[str, object]:
     """Expose only placements eligible for the request's edge-resolved country."""
     response.headers["Cache-Control"] = "private, no-store"
     country, links = _eligible_links(request)
@@ -126,8 +128,7 @@ async def get_affiliate_configuration(
         "enabled": bool(links),
         "country": country,
         "placements": {
-            placement: f"{api_prefix}/v1/monetization/affiliate/{placement}"
-            for placement in links
+            placement: f"{api_prefix}/v1/monetization/affiliate/{placement}" for placement in links
         },
     }
 
