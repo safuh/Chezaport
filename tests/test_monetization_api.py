@@ -66,6 +66,12 @@ def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() ->
         "top_banner": {"key": "627338649fffaae68b07e76f96c74822", "width": 468, "height": 60},
         "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"},
         "sidebar": {"key": "89c8dcad6c478259fe0caf587a4d56eb", "width": 300, "height": 250},
+        "sidebar_compact": {
+                "key": "90c72744674b1e05ba38c56eb48a71b1", "width": 160, "height": 300
+            },
+        "sidebar_skyscraper": {
+                "key": "55db532dba29fff7f2881865cea244e8", "width": 160, "height": 600
+            },
         "bottom_banner": {"key": "a70b8e292e9c72c3c0659f53afc97753", "width": 728, "height": 90},
         "mobile_banner": {"key": "147a4c6f039ff550dee455f0edcb6bfb", "width": 320, "height": 50},
     }
@@ -131,6 +137,7 @@ def test_dashboard_loads_ads_automatically_without_a_consent_prompt() -> None:
     assert 'data-ad-placement="top_banner"' in response.text
     assert 'data-ad-placement="in_feed"' in response.text
     assert 'data-ad-placement="sidebar"' in response.text
+    assert 'data-ad-placement="sidebar_tower"' in response.text
     assert 'data-ad-placement="bottom_banner"' in response.text
     assert "localStorage" not in response.text
     assert "renderAdSlots();" in response.text
