@@ -307,6 +307,8 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert "Matchday summaries" in dashboard.text
     assert "loadFixture" in dashboard.text
     assert "getAllFixtures" in dashboard.text
+    assert "state.fixtures=fixtures;" in dashboard.text
+    assert "state.fixtures=fixtures.items||[];" not in dashboard.text
     assert "/fixtures?upcoming_only=true&limit=12" in dashboard.text
     assert "all competitions" in dashboard.text
     assert "Latest " in dashboard.text
