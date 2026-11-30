@@ -62,7 +62,13 @@ def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() ->
     assert body["enabled"] is True
     assert body["provider"] == "adsterra"
     assert body["publisher_id"] is None
-    assert body["slots"] == {"in_feed": "container-5323d5e22c07dfb7cfda0e005164551e"}
+    assert body["slots"] == {
+        "top_banner": {"key": "627338649fffaae68b07e76f96c74822", "width": 468, "height": 60},
+        "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"},
+        "sidebar": {"key": "89c8dcad6c478259fe0caf587a4d56eb", "width": 300, "height": 250},
+        "bottom_banner": {"key": "a70b8e292e9c72c3c0659f53afc97753", "width": 728, "height": 90},
+        "mobile_banner": {"key": "147a4c6f039ff550dee455f0edcb6bfb", "width": 320, "height": 50},
+    }
     assert body["automatic_ads"] is False
 
 
@@ -125,6 +131,13 @@ def test_dashboard_has_opt_in_advertising_and_non_intrusive_slots() -> None:
     assert 'data-ad-placement="sidebar"' in response.text
     assert 'data-ad-placement="bottom_banner"' in response.text
     assert "localStorage.getItem(AD_CONSENT_KEY)!=='granted'" in response.text
+    assert "chezaport-ad-consent-v3" in response.text
+    assert "https://bauval.org/22/" in response.text
+    assert "627338649fffaae68b07e76f96c74822" not in response.text
+    assert "55db532dba29fff7f2881865cea244e8" not in response.text
+    assert "90c72744674b1e05ba38c56eb48a71b1" not in response.text
+    assert "abscloud.org" not in response.text
+    assert "araplhn.org" not in response.text
 
 
 def test_ads_txt_is_published_at_the_site_root_and_privacy_page_is_available() -> None:

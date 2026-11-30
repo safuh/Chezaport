@@ -434,7 +434,7 @@
       showError($('teamContributions'),'Player contributions unavailable: '+error.message);
     }
   }
-  const AD_CONSENT_KEY='chezaport-ad-consent-v2';
+  const AD_CONSENT_KEY='chezaport-ad-consent-v3';
   let adConfig=null;
   function hideAdSlots(){document.querySelectorAll('[data-ad-placement]').forEach(slot=>{slot.classList.remove('is-active');slot.replaceChildren()})}
   function renderAdSlots(){
@@ -442,18 +442,45 @@
     const placements=adConfig.slots||{};
     if(!Object.keys(placements).length)return;
     if(adConfig.provider==='adsterra'){
-      const slot=document.querySelector('[data-ad-placement="in_feed"]');
-      if(!slot||document.querySelector('script[data-chezaport-adsterra-banner]'))return;
-      const label=textElement('span','ad-label','Advertisement');
-      const container=document.createElement('div');
-      container.id='container-5323d5e22c07dfb7cfda0e005164551e';
-      container.style.minHeight='100px';container.style.width='100%';
-      slot.replaceChildren(label,container);slot.classList.add('is-active');
-      const script=document.createElement('script');
-      script.async=true;script.fetchPriority='high';script.dataset.cfasync='false';
-      script.dataset.chezaportAdsterraBanner='true';
-      script.src='https://bauval.org/21/5323d5e22c07dfb7cfda0e005164551e';
-      script.onerror=()=>hideAdSlots();document.body.append(script);
+      const units=placements;
+      const mobile=window.matchMedia('(max-width: 600px)').matches;
+      const selected={
+        top_banner: units.top_banner,
+        in_feed: units.in_feed,
+        sidebar: units.sidebar,
+        bottom_banner: mobile ? units.mobile_banner : units.bottom_banner,
+      };
+      const loadUnit=(slot,unit)=>new Promise(resolve=>{
+        if(!slot||!unit){resolve();return}
+        const label=textElement('span','ad-label','Advertisement');
+        const frame=document.createElement('div');
+        frame.className='adsterra-frame';frame.style.maxWidth='100%';frame.style.margin='0 auto';
+        frame.style.overflow='hidden';
+        slot.replaceChildren(label,frame);slot.classList.add('is-active');
+        const script=document.createElement('script');
+        script.async=true;script.dataset.cfasync='false';
+        if(unit.kind==='container'){
+          const container=document.createElement('div');
+          container.id='container-'+unit.key;container.style.width='100%';
+          container.style.minHeight='100px';frame.append(container);
+          script.fetchPriority='high';script.src='https://bauval.org/21/'+encodeURIComponent(unit.key);
+        }else{
+          frame.style.width=unit.width+'px';frame.style.height=unit.height+'px';
+          // atOptions is consumed by the provider script. Load units serially
+          // to prevent one iframe's configuration overwriting the next.
+          window.atOptions={key:unit.key,format:'iframe',height:unit.height,width:unit.width,params:{}};
+          script.src='https://bauval.org/22/'+encodeURIComponent(unit.key);
+        }
+        script.onload=()=>resolve();
+        script.onerror=()=>{slot.classList.remove('is-active');slot.replaceChildren();resolve()};
+        frame.append(script);
+      });
+      (async()=>{
+        await loadUnit(document.querySelector('[data-ad-placement="top_banner"]'),selected.top_banner);
+        await loadUnit(document.querySelector('[data-ad-placement="in_feed"]'),selected.in_feed);
+        await loadUnit(document.querySelector('[data-ad-placement="sidebar"]'),selected.sidebar);
+        await loadUnit(document.querySelector('[data-ad-placement="bottom_banner"]'),selected.bottom_banner);
+      })();
       return;
     }
     if(adConfig.provider!=='adsense')return;

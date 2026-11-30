@@ -20,9 +20,23 @@ async def get_ad_configuration(request: Request) -> dict[str, object]:
         and ((adsense_ready and settings.ads_consent_platform_ready) or adsterra_ready)
     )
     if settings.ads_provider == "adsterra":
-        # One in-page unit only. Popunder/social-bar/direct-link codes are
-        # intentionally excluded from the first-party dashboard integration.
-        slots = {"in_feed": "container-5323d5e22c07dfb7cfda0e005164551e"}
+        # Fixed in-page placements only. Popunders, social bars, direct links,
+        # and the tall skyscraper unit are intentionally excluded.
+        slots = {
+            "top_banner": {"key": "627338649fffaae68b07e76f96c74822", "width": 468, "height": 60},
+            "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"},
+            "sidebar": {"key": "89c8dcad6c478259fe0caf587a4d56eb", "width": 300, "height": 250},
+            "bottom_banner": {
+                "key": "a70b8e292e9c72c3c0659f53afc97753",
+                "width": 728,
+                "height": 90,
+            },
+            "mobile_banner": {
+                "key": "147a4c6f039ff550dee455f0edcb6bfb",
+                "width": 320,
+                "height": 50,
+            },
+        }
     else:
         slots = {
             "top_banner": settings.adsense_slot_top_banner,
