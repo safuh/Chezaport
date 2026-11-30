@@ -41,8 +41,10 @@ def test_walk_forward_backtest_reports_metrics_and_coverage() -> None:
     assert result["metrics"]["multiclass_brier_score"] >= 0
     assert result["metrics"]["log_loss"] >= 0
     assert result["home_win_calibration"]
+    assert result["baseline_metrics"]["multiclass_brier_score"] >= 0
+    assert "multiclass_brier_improvement" in result["model_vs_baseline"]
     assert result["calibration_status"] == (
-        "evaluated_on_supplied_history_not_yet_production_approved"
+        "walk_forward_evaluated_against_baseline_not_yet_production_approved"
     )
 
 
@@ -59,6 +61,7 @@ def test_walk_forward_forecasts_do_not_use_future_results() -> None:
     assert first["fixture_id"] == changed_first["fixture_id"]
     assert first["probabilities"] == changed_first["probabilities"]
     assert first["expected_goals"] == changed_first["expected_goals"]
+    assert first["baseline_probabilities"] == changed_first["baseline_probabilities"]
 
 
 def test_walk_forward_backtest_rejects_sparse_history() -> None:

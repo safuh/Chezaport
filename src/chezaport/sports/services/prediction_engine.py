@@ -78,7 +78,7 @@ def build_fixture_forecast(
                 "home_team_matches": len(home_matches),
                 "away_team_matches": len(away_matches),
             },
-            "calibration_status": "not_yet_backtested",
+            "calibration_status": "walk_forward_evaluated_not_calibrated",
         }
 
     weighted_home = [(r["home_goals"], 0.88**i) for i, r in enumerate(matches)]
@@ -181,7 +181,7 @@ def build_fixture_forecast(
         },
         "confidence": confidence,
         "confidence_definition": "Sample coverage only; not a calibrated confidence interval.",
-        "calibration_status": "not_yet_backtested",
+        "calibration_status": "walk_forward_evaluated_not_calibrated",
         "limitations": [
             "Same competition and season only; promoted teams may have sparse samples.",
             "No injuries, suspensions, weather, travel, tactical or market-odds features.",

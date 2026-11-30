@@ -383,3 +383,8 @@ runtime configuration outside Git.
 - Team-selection output now falls back to date-valid squad registrations when provider-linked
   line-up history is missing; it labels these as squad members, not predicted starters. If
   neither source is available, the UI reports unavailable rather than inventing a lineup.
+
+- Ran a live Premier League 2026/27 walk-forward backtest: 120 completed matches retrieved,
+  90 forecasts scored, 30 skipped for insufficient pre-match history. Against an expanding
+  historical-frequency baseline, 1X2 metrics improved slightly, but over-2.5 and BTTS Brier
+  scores were worse. Model status remains experimental and not production-approved.

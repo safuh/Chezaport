@@ -25,7 +25,7 @@ def test_forecast_is_normalized_and_exposes_coverage() -> None:
     assert 0 <= result["goals"]["over_2_5"] <= 1
     assert 0 <= result["goals"]["both_teams_to_score"] <= 1
     assert result["sample"]["competition_matches"] == 9
-    assert result["calibration_status"] == "not_yet_backtested"
+    assert result["calibration_status"] == "walk_forward_evaluated_not_calibrated"
     assert len(result["top_scorelines"]) == 5
 
 

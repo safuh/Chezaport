@@ -15,15 +15,20 @@ tactical changes, weather and travel are not modelled.
 
 The minimum data gate is six completed competition matches and three matches for each team.
 Sparse samples return an explicit insufficient-data state rather than invented probabilities.
-The initial model has a chronological evaluation path at the admin-only endpoint
-`GET /api/v1/ops/prediction-backtest?competition_id=...&season_id=...`. It requires a
+The model has been evaluated on the live Premier League 2026/27 sample using the admin-only
+endpoint `GET /api/v1/ops/prediction-backtest?competition_id=...&season_id=...`. It requires a
 sync-operator bearer token and reports multiclass Brier score, log loss, over-2.5 and BTTS
-Brier scores, total-goals MAE, most-likely-outcome accuracy and home-win calibration bins.
-The evaluator excludes simultaneous kick-offs from one another's histories and returns the
-scored forecast records for audit. A result with fewer than 30 scored forecasts is labelled
-limited-sample and is not production approval. Persist model version, training cutoff and
-feature provenance with future forecasts. The interface is AI-analyst styled, but this is a
-statistical model, not a language model.
+Brier scores, total-goals MAE, most-likely-outcome accuracy, calibration bins and comparison
+with an expanding historical-frequency baseline. The first 90 scored forecasts showed a small
+improvement over that baseline for 1X2 (Brier 0.6545 vs 0.6652; log loss 1.0836 vs 1.0970;
+most-likely outcome accuracy 42.2% vs 41.1%), but goal-market scores were worse (over 2.5
+Brier 0.2718 vs 0.2533; BTTS Brier 0.2607 vs 0.2535). This is not sufficient to approve the
+model for betting use. Keep goal probabilities experimental and improve calibration before
+making performance claims. The evaluator excludes simultaneous kick-offs from one another's
+histories and returns scored forecast records for audit. Fewer than 30 forecasts is labelled
+limited-sample. Persist model version, training cutoff and feature provenance with future
+forecasts. The interface is AI-analyst styled, but this is a statistical model, not a language
+model.
 
 ## Monetization recommendation
 
