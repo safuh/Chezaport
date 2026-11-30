@@ -10,6 +10,7 @@ from chezaport.sports.integrations.errors import (
 )
 
 T = TypeVar("T")
+DEFAULT_RATE_LIMIT_DELAY_SECONDS = 60.0
 Sleep = Callable[[float], Awaitable[None]]
 Operation = Callable[[], Awaitable[T]]
 
@@ -40,8 +41,12 @@ async def retry_provider_call(
             if attempt == max_attempts:
                 raise
 
-            if isinstance(exc, ProviderRateLimitError) and exc.retry_after_seconds is not None:
-                delay = max(0.0, exc.retry_after_seconds)
+            if isinstance(exc, ProviderRateLimitError):
+                delay = (
+                    max(0.0, exc.retry_after_seconds)
+                    if exc.retry_after_seconds is not None
+                    else DEFAULT_RATE_LIMIT_DELAY_SECONDS
+                )
             else:
                 delay = min(
                     base_delay_seconds * (2 ** (attempt - 1)),

@@ -101,3 +101,24 @@ async def test_rejects_invalid_retry_configuration() -> None:
 
     with pytest.raises(ValueError, match="max_attempts"):
         await retry_provider_call(operation, max_attempts=0)
+
+
+async def test_rate_limit_without_retry_after_waits_for_provider_window() -> None:
+    attempts = 0
+    delays: list[float] = []
+
+    async def operation() -> str:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise ProviderRateLimitError("quota window reached")
+        return "ok"
+
+    async def fake_sleep(delay: float) -> None:
+        delays.append(delay)
+
+    result = await retry_provider_call(operation, sleep=fake_sleep)
+
+    assert result == "ok"
+    assert attempts == 2
+    assert delays == [60.0]
