@@ -34,6 +34,7 @@ def test_security_headers_are_applied_to_public_responses() -> None:
     csp = dashboard_response.headers["Content-Security-Policy"]
     assert "frame-ancestors 'none'" in csp
     assert "script-src 'self' 'unsafe-inline' https://bauval.org" in csp
+    assert "style-src 'self' 'unsafe-inline'" in csp
     assert "frame-src 'self' https://bauval.org" in csp
     assert "https://cdn.cloudvideosa.com" in csp
 

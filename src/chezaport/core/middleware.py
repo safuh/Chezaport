@@ -139,6 +139,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                     "https://static.nresystems.com https://cdn.cloudvideosa.com; "
                     "script-src 'self' 'unsafe-inline' https://bauval.org https://*.bauval.org "
                     "https://static.nresystems.com https://cdn.cloudvideosa.com; "
+                    "style-src 'self' 'unsafe-inline'; "
                     "frame-src 'self' https://bauval.org https://*.bauval.org "
                     "https://cdn.cloudvideosa.com; "
                     "connect-src 'self' https://bauval.org https://*.bauval.org "
