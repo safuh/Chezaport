@@ -346,3 +346,28 @@ runtime configuration outside Git.
 - Added API and dashboard regression tests. Actual monetization requires the
   publisher's verified AdSense account, approved site, ad-unit IDs, and required
   consent-platform integration in protected runtime configuration.
+
+## Statistical match intelligence and partner due diligence
+
+- Added a deterministic Poisson venue-adjusted forecasting engine using recency-weighted
+  completed results from the same competition and season, with strict pre-kick-off history.
+- Added a read-only fixture intelligence endpoint for 1X2 probabilities, expected goals,
+  goal totals, both-teams-to-score and ranked scorelines.
+- Added a non-conversational AI-analyst dashboard panel. It identifies itself as a statistical,
+  non-generative model and displays sample coverage, experimental calibration status and
+  limitations.
+- Added historical team-selection candidates from provider-linked starting line-ups across
+  the five most recent completed fixtures. Candidates are not presented as a confirmed XI.
+  Injury, suspension and tactical data are not yet modelled.
+- Added a minimum data gate: six completed competition matches and at least three matches
+  for each team. Sparse histories return an explicit insufficient-data response.
+- Added unit tests for probability normalization, sparse-data rejection and invalid scores.
+- Added onboarding guidance for AdSense and 1xPartners, including the partner programme's
+  public commission and payout terms, negative carryover, and Kenya advertising/licensing
+  checks. Gambling affiliate links remain disabled pending written territory approval.
+- Important production limitation: the initial prediction model has not yet undergone
+  chronological back-testing or probability calibration. Do not market its outputs as
+  validated betting predictions until evaluation is complete.
+- Local validation: Ruff format/lint, mypy (64 source files), full pytest suite
+  (173 passed, 2 skipped), package build and twine checks passed. GitHub CI/CodeQL and
+  Render deployment for the latest change are still being verified.
