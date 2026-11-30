@@ -1,4 +1,5 @@
 """Unit tests for the transparent Poisson match forecast engine."""
+
 from chezaport.sports.services.prediction_engine import build_fixture_forecast
 
 
@@ -8,10 +9,14 @@ def observation(home: str, away: str, hg: int, ag: int) -> dict[str, object]:
 
 def test_forecast_is_normalized_and_exposes_coverage() -> None:
     rows = [
-        observation("a", "b", 2, 1), observation("c", "a", 0, 1),
-        observation("b", "c", 1, 1), observation("a", "c", 3, 0),
-        observation("b", "a", 0, 2), observation("c", "b", 1, 2),
-        observation("a", "b", 1, 0), observation("c", "a", 1, 1),
+        observation("a", "b", 2, 1),
+        observation("c", "a", 0, 1),
+        observation("b", "c", 1, 1),
+        observation("a", "c", 3, 0),
+        observation("b", "a", 0, 2),
+        observation("c", "b", 1, 2),
+        observation("a", "b", 1, 0),
+        observation("c", "a", 1, 1),
         observation("b", "c", 2, 0),
     ]
     result = build_fixture_forecast(home_team_id="a", away_team_id="b", observations=rows)
