@@ -1843,15 +1843,22 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
     )
 
     async def recent_starters(team_id: str) -> dict[str, object]:
-        fixture_ids = list((await session.scalars(
-            select(Fixture.id).where(
-                Fixture.competition_id == fixture.competition_id,
-                Fixture.season_id == fixture.season_id,
-                Fixture.status == "finished",
-                Fixture.kickoff_at < fixture.kickoff_at,
-                or_(Fixture.home_team_id == team_id, Fixture.away_team_id == team_id),
-            ).order_by(Fixture.kickoff_at.desc(), Fixture.id.desc()).limit(5)
-        )).all())
+        fixture_ids = list(
+            (
+                await session.scalars(
+                    select(Fixture.id)
+                    .where(
+                        Fixture.competition_id == fixture.competition_id,
+                        Fixture.season_id == fixture.season_id,
+                        Fixture.status == "finished",
+                        Fixture.kickoff_at < fixture.kickoff_at,
+                        or_(Fixture.home_team_id == team_id, Fixture.away_team_id == team_id),
+                    )
+                    .order_by(Fixture.kickoff_at.desc(), Fixture.id.desc())
+                    .limit(5)
+                )
+            ).all()
+        )
         if not fixture_ids:
             return {
                 "status": "unavailable",
@@ -1871,8 +1878,7 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
             )
             .join(
                 player_mapping,
-                (player_mapping.entity_type == "player")
-                & (player_mapping.entity_id == Player.id),
+                (player_mapping.entity_type == "player") & (player_mapping.entity_id == Player.id),
             )
             .join(
                 participation,
