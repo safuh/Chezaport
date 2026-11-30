@@ -1939,6 +1939,7 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
         ),
     }
 
+
 async def _validate_competition_season(
     session: AsyncSession, competition_id: str, season_id: str
 ) -> None:
