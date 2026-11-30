@@ -7,9 +7,11 @@ recency-weighted Poisson goal model built from completed fixtures in the same co
 and season, strictly before the target kick-off.
 
 It reports 1X2 probabilities, expected goals, goal totals, both-teams-to-score, likely
-scorelines, sample coverage and historical starter candidates. Candidates are linked
-provider-confirmed starters from up to five recent fixtures; they are not a confirmed XI.
-Injuries, suspensions, tactical changes, weather and travel are not modelled.
+scorelines, sample coverage and team-selection intelligence. It prefers provider-linked
+starters from up to five recent fixtures; when line-up history is unavailable, it falls back
+to time-bounded registered squad members. Neither source is a confirmed XI. If neither data
+source exists, selection is explicitly unavailable rather than guessed. Injuries, suspensions,
+tactical changes, weather and travel are not modelled.
 
 The minimum data gate is six completed competition matches and three matches for each team.
 Sparse samples return an explicit insufficient-data state rather than invented probabilities.

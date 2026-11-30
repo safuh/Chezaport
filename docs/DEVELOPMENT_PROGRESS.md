@@ -379,3 +379,7 @@ runtime configuration outside Git.
 
 - Decoupled the root ads.txt seller declaration from ad delivery: a configured AdSense
   publisher can be verified by crawlers while ads remain disabled pending consent setup.
+
+- Team-selection output now falls back to date-valid squad registrations when provider-linked
+  line-up history is missing; it labels these as squad members, not predicted starters. If
+  neither source is available, the UI reports unavailable rather than inventing a lineup.

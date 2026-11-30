@@ -1904,15 +1904,69 @@ async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict
                 "player_name": row["player_name"],
                 "position": row["position"],
                 "starts_in_last_five": int(row["starts"]),
+                "shirt_number": None,
             }
             for row in rows
         ]
+        if not candidates:
+            roster_query = (
+                select(
+                    Player.id.label("player_id"),
+                    Player.display_name.label("player_name"),
+                    Player.position.label("position"),
+                    TeamMembership.shirt_number.label("shirt_number"),
+                )
+                .join(TeamMembership, TeamMembership.player_id == Player.id)
+                .where(
+                    TeamMembership.team_id == team_id,
+                    or_(
+                        TeamMembership.joined_on.is_(None),
+                        TeamMembership.joined_on <= kickoff.date(),
+                    ),
+                    or_(
+                        TeamMembership.left_on.is_(None),
+                        TeamMembership.left_on >= kickoff.date(),
+                    ),
+                )
+                .order_by(TeamMembership.shirt_number.asc().nullslast(), Player.display_name.asc())
+                .limit(25)
+            )
+            roster_rows = (await session.execute(roster_query)).mappings().all()
+            candidates = [
+                {
+                    "player_id": row["player_id"],
+                    "player_name": row["player_name"],
+                    "position": row["position"],
+                    "starts_in_last_five": None,
+                    "shirt_number": row["shirt_number"],
+                }
+                for row in roster_rows
+            ]
+            if candidates:
+                return {
+                    "status": "squad_only",
+                    "source_matches": len(fixture_ids),
+                    "candidates": candidates,
+                    "note": (
+                        "Registered squad membership at the fixture date. Provider-linked "
+                        "starting-lineup history is unavailable, so no starting XI is inferred."
+                    ),
+                }
         return {
-            "status": "partial" if len(candidates) < 7 else "historical_candidates",
+            "status": (
+                "unavailable"
+                if not candidates
+                else "partial"
+                if len(candidates) < 7
+                else "historical_candidates"
+            ),
             "source_matches": len(fixture_ids),
             "candidates": candidates,
             "note": (
-                "Historical provider-linked starters only. Not a confirmed XI; injuries, "
+                "No provider-linked lineup or registered squad data is available. "
+                "No starting XI is inferred."
+                if not candidates
+                else "Historical provider-linked starters only. Not a confirmed XI; injuries, "
                 "suspensions and tactical changes are not modelled."
             ),
         }

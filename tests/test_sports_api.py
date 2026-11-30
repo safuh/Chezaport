@@ -28,7 +28,7 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     database_path = tmp_path / "sports-api.db"
     database_url = f"sqlite+aiosqlite:///{database_path}"
 
-    async def prepare_database() -> tuple[str, str, str, str, str]:
+    async def prepare_database() -> tuple[str, str, str, str, str, str]:
         engine = create_async_engine(database_url)
         async with engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
@@ -119,6 +119,17 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
                     round_name="Past scheduled anomaly",
                 )
             )
+            future_fixture = Fixture(
+                competition_id=competition.id,
+                season_id=season.id,
+                home_team_id=home.id,
+                away_team_id=away.id,
+                kickoff_at=datetime.now(UTC) + timedelta(days=1),
+                status="scheduled",
+                round_name="Matchday 1",
+            )
+            session.add(future_fixture)
+            await session.flush()
             session.add(
                 ExternalIDMapping(
                     provider="sample-provider",
@@ -153,11 +164,20 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
                 )
             )
             await session.commit()
-            identifiers = (sport.id, competition.id, season.id, home.id, player.id)
+            identifiers = (
+                sport.id,
+                competition.id,
+                season.id,
+                home.id,
+                player.id,
+                future_fixture.id,
+            )
         await engine.dispose()
         return identifiers
 
-    sport_id, competition_id, season_id, team_id, player_id = asyncio.run(prepare_database())
+    sport_id, competition_id, season_id, team_id, player_id, future_fixture_id = asyncio.run(
+        prepare_database()
+    )
     settings = Settings(database_url=database_url)
     app = create_app(settings)
 
@@ -175,6 +195,9 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
         fixture_detail = client.get(f"/api/v1/fixtures/{fixtures.json()['items'][0]['id']}")
         fixture_intelligence = client.get(
             f"/api/v1/fixtures/{fixtures.json()['items'][0]['id']}/intelligence"
+        )
+        future_fixture_intelligence = client.get(
+            f"/api/v1/fixtures/{future_fixture_id}/intelligence"
         )
         prediction_backtest_without_operator = client.get(
             "/api/v1/ops/prediction-backtest",
@@ -244,6 +267,14 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert fixture_reconciliation.status_code == 401
     assert prediction_backtest_without_operator.status_code == 401
     assert fixture_intelligence.status_code == 409
+    assert future_fixture_intelligence.status_code == 200
+    future_analysis = future_fixture_intelligence.json()
+    assert future_analysis["forecast"]["status"] == "insufficient_data"
+    assert future_analysis["team_selection"]["home"]["status"] == "squad_only"
+    assert (
+        future_analysis["team_selection"]["home"]["candidates"][0]["player_name"] == "Ada Striker"
+    )
+    assert future_analysis["team_selection"]["away"]["status"] == "unavailable"
     assert identity_reconciliation.status_code == 401
     assert freshness.status_code == 200
     assert freshness.json()[0]["provider"] == "demo-provider"
@@ -278,7 +309,7 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert competitions.status_code == 200
     assert len(competitions.json()) == 1
     assert fixtures.status_code == 200
-    assert fixtures.json()["total"] == 3
+    assert fixtures.json()["total"] == 4
     assert fixtures.json()["items"][0]["home_team_name"] == "Alpha FC"
     assert fixture_detail.status_code == 200
     assert fixture_detail.json()["competition_name"] == "Sample League"

@@ -182,7 +182,7 @@
       const selections=document.createElement('div');selections.className='ai-candidates';
       [['Home team',result.team_selection.home],['Away team',result.team_selection.away]].forEach(([label,selection])=>{
         const card=document.createElement('div');card.className='ai-candidate';card.append(textElement('strong','',label+' · '+(selection.status||'unavailable')));
-        const names=(selection.candidates||[]).map(player=>player.player_name+' ('+player.starts_in_last_five+'/5 starts'+(player.position?' · '+player.position:'')+')');
+        const names=(selection.candidates||[]).map(player=>player.player_name+' ('+(Number.isInteger(player.starts_in_last_five)?player.starts_in_last_five+'/5 starts':(player.shirt_number?'#'+player.shirt_number+' · ':'')+'squad member')+(player.position?' · '+player.position:'')+')');
         card.append(textElement('p','',names.length?names.join(' · '):'No provider-linked historical starters available.'));
         card.append(textElement('p','',selection.note||'Historical records only.'));selections.append(card);
       });
