@@ -1,7 +1,7 @@
 """Public, non-secret advertising configuration endpoints.
 
-Ad delivery is opt-in and disabled by default. Only a validated publisher ID and
-explicitly configured ad-unit IDs are exposed to the browser.
+Ad delivery is controlled by the operator. Only configured publisher and ad-unit IDs
+are exposed to the browser; Adsterra in-page placements load automatically.
 """
 
 from fastapi import APIRouter, Request
@@ -49,7 +49,7 @@ async def get_ad_configuration(request: Request) -> dict[str, object]:
         "provider": settings.ads_provider if enabled else "none",
         "publisher_id": settings.adsense_publisher_id if enabled and adsense_ready else None,
         "slots": {name: value for name, value in slots.items() if enabled and value},
-        "consent_required": True,
+        "consent_required": bool(enabled and settings.ads_provider != "adsterra"),
         "consent_platform_ready": settings.ads_consent_platform_ready,
-        "automatic_ads": False,
+        "automatic_ads": bool(enabled and settings.ads_provider == "adsterra"),
     }

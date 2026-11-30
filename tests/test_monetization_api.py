@@ -22,7 +22,7 @@ def test_ads_are_disabled_by_default() -> None:
         "provider": "none",
         "publisher_id": None,
         "slots": {},
-        "consent_required": True,
+        "consent_required": False,
         "consent_platform_ready": False,
         "automatic_ads": False,
     }
@@ -69,10 +69,11 @@ def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() ->
         "bottom_banner": {"key": "a70b8e292e9c72c3c0659f53afc97753", "width": 728, "height": 90},
         "mobile_banner": {"key": "147a4c6f039ff550dee455f0edcb6bfb", "width": 320, "height": 50},
     }
-    assert body["automatic_ads"] is False
+    assert body["automatic_ads"] is True
+    assert body["consent_required"] is False
 
 
-def test_adsterra_is_gated_by_user_consent_not_the_adsense_cmp_flag() -> None:
+def test_adsterra_is_not_blocked_by_the_adsense_cmp_flag() -> None:
     settings = make_settings(
         ads_enabled=True,
         ads_provider="adsterra",
@@ -82,7 +83,8 @@ def test_adsterra_is_gated_by_user_consent_not_the_adsense_cmp_flag() -> None:
         response = client.get("/api/v1/monetization/ads")
 
     assert response.json()["enabled"] is True
-    assert response.json()["consent_required"] is True
+    assert response.json()["consent_required"] is False
+    assert response.json()["automatic_ads"] is True
 
 
 def test_ads_txt_is_not_published_without_a_publisher_id() -> None:
@@ -120,18 +122,18 @@ def test_ads_txt_uses_configured_publisher_id() -> None:
     assert response.text == "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n"
 
 
-def test_dashboard_has_opt_in_advertising_and_non_intrusive_slots() -> None:
+def test_dashboard_loads_ads_automatically_without_a_consent_prompt() -> None:
     with TestClient(create_app(make_settings())) as client:
         response = client.get("/")
 
     assert response.status_code == 200
-    assert 'id="adConsent"' in response.text
+    assert 'id="adConsent"' not in response.text
     assert 'data-ad-placement="top_banner"' in response.text
     assert 'data-ad-placement="in_feed"' in response.text
     assert 'data-ad-placement="sidebar"' in response.text
     assert 'data-ad-placement="bottom_banner"' in response.text
-    assert "localStorage.getItem(AD_CONSENT_KEY)!=='granted'" in response.text
-    assert "chezaport-ad-consent-v3" in response.text
+    assert "localStorage" not in response.text
+    assert "renderAdSlots();" in response.text
     assert "https://bauval.org/22/" in response.text
     assert "627338649fffaae68b07e76f96c74822" not in response.text
     assert "55db532dba29fff7f2881865cea244e8" not in response.text

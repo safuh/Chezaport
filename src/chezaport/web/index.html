@@ -95,17 +95,8 @@
       </aside>
     </section>
     <section class="ad-slot ad-slot--bottom" data-ad-placement="bottom_banner" aria-label="Advertisement"><span class="ad-label">Advertisement</span></section>
-    <footer class="footer"><span>CHEZAPORT · Independent sports information and analysis</span><span><span id="dataAttribution">Synthetic demonstration data · not a live provider feed</span> · <a class="link" href="/docs" target="_blank" rel="noopener">API documentation</a> · <button class="link" id="manageAds" type="button">Ad choices</button> · <a class="link" href="/privacy">Privacy</a></span></footer>
+    <footer class="footer"><span>CHEZAPORT · Independent sports information and analysis</span><span><span id="dataAttribution">Synthetic demonstration data · not a live provider feed</span> · <a class="link" href="/docs" target="_blank" rel="noopener">API documentation</a> · <a class="link" href="/privacy">Advertising & privacy</a></span></footer>
   </main>
-  <aside class="consent" id="adConsent" role="dialog" aria-modal="false" aria-labelledby="consentTitle">
-    <strong id="consentTitle">Your advertising preferences</strong>
-    <p>Chezaport uses advertising to support independent football coverage. Choose whether to allow advertising technologies. You can continue using the site if you decline. <a href="/privacy">Privacy information</a>.</p>
-    <div class="consent-actions">
-      <button type="button" class="primary" id="acceptAds">Allow advertising</button>
-      <button type="button" id="rejectAds">Reject non-essential advertising</button>
-      <button type="button" id="closeConsent">Decide later</button>
-    </div>
-  </aside>
 <script>
 (() => {
   'use strict';
@@ -434,11 +425,10 @@
       showError($('teamContributions'),'Player contributions unavailable: '+error.message);
     }
   }
-  const AD_CONSENT_KEY='chezaport-ad-consent-v3';
   let adConfig=null;
   function hideAdSlots(){document.querySelectorAll('[data-ad-placement]').forEach(slot=>{slot.classList.remove('is-active');slot.replaceChildren()})}
   function renderAdSlots(){
-    if(!adConfig?.enabled||localStorage.getItem(AD_CONSENT_KEY)!=='granted')return;
+    if(!adConfig?.enabled)return;
     const placements=adConfig.slots||{};
     if(!Object.keys(placements).length)return;
     if(adConfig.provider==='adsterra'){
@@ -504,15 +494,8 @@
   async function setupAdvertising(){
     try{adConfig=await get('/monetization/ads')}catch{return}
     if(!adConfig.enabled||!Object.keys(adConfig.slots||{}).length)return;
-    const consent=localStorage.getItem(AD_CONSENT_KEY);
-    if(consent==='granted'){renderAdSlots();return}
-    if(consent==='denied')return;
-    $('adConsent').classList.add('is-visible');
+    renderAdSlots();
   }
-  $('acceptAds').addEventListener('click',()=>{localStorage.setItem(AD_CONSENT_KEY,'granted');$('adConsent').classList.remove('is-visible');renderAdSlots()});
-  $('rejectAds').addEventListener('click',()=>{localStorage.setItem(AD_CONSENT_KEY,'denied');$('adConsent').classList.remove('is-visible');hideAdSlots()});
-  $('closeConsent').addEventListener('click',()=>$('adConsent').classList.remove('is-visible'));
-  $('manageAds').addEventListener('click',()=>$('adConsent').classList.add('is-visible'));
   setupAdvertising();
   init();
 })();
