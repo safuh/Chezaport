@@ -69,41 +69,89 @@ Official guides:
 
 ## 1xPartners onboarding: due diligence before promotion
 
-The user supplied https://multi.1xpartners.com/partner. Automated page retrieval was unavailable
-during this session, and the logged-in Brave browser could not be inspected because the
-registered Desktop Commander device was offline. Do not assume a different 1x affiliate domain
-is the same service. Confirm the exact domain and contracting entity through an independently
-verified official 1xBet contact before entering identity, tax or payout information.
+The public 1xPartners website at https://1xpartners.com links its Register / Become a
+partner buttons to the supplied multi.1xpartners.com platform. The affiliate platform is the
+correct first-party route; use the official homepage if a direct deep link does not load:
+https://multi.1xpartners.com/partner
 
-Before publishing any tracking link:
-1. Ask the affiliate manager to confirm in writing that Chezaport and the target territories,
-   especially Kenya, are eligible and that the operator's local licence covers the destination
-   domain and product.
-2. Obtain the operator's legal entity, Kenyan licence number and regulator verification details;
-   confirm whether the publisher itself needs registration, approval or a permit.
-3. Obtain written territory-specific terms, commission schedule, attribution/cookie rules,
-   prohibited traffic sources, creative approvals, chargeback rules, payout thresholds/methods,
-   tax documentation and termination clauses.
-4. Ask whether each banner, link, editorial placement and campaign must be submitted to the
-   Gambling Regulatory Authority and Kenya Film Classification Board before publication.
-   Do not infer that the operator's licence automatically authorises the publisher.
-5. Obtain approved creatives and mandatory licence, responsible-gambling, helpline, age and
-   operator disclosures. Do not put betting promotions in youth-oriented content or imply
-   predictions guarantee winnings.
-6. Create tracking links and SubIDs only after approval. Test attribution and server-to-server
-   postbacks with test traffic, then reconcile clicks, registrations and qualifying events.
-7. Keep outbound links disabled until legal and partner approval are documented. Do not use
-   cloaking, forced redirects, pop-unders, incentivised registrations or spam.
+I could not complete an inspection of the authenticated dashboard in Brave because the
+Desktop Commander connection dropped during browser navigation. No credentials, payout
+details or account-specific values were read or changed.
 
-Kenya's Gambling Control Act and Gambling Control (Advertising) Regulations, 2026 require
-regulatory approval for gambling advertising and classification of approved electronic
-advertisements before distribution. The regulations specify warnings and operator details
-and prohibit calls to action. Obtain Kenyan legal advice and written regulator/partner
-confirmation before activating this channel.
+### What 1xPartners publicly advertises
 
-Legal references:
-- https://kenyalaw.org/akn/ke/act/2025/14/
-- https://kenyalaw.org/akn/ke/act/ln/2026/114/eng@2026-06-29
+Its public FAQ states:
+- Cooperation models: RevShare, CPA and Hybrid. The FAQ gives 15-40% RevShare depending on
+  geography and referred-player volume; the homepage headline advertises up to 45%. Treat the
+  exact Kenya rate as negotiable and obtain it in the written offer.
+- RevShare has negative commission / negative carryover. Understand how losses, chargebacks,
+  player value and negative balances roll forward before signing.
+- Minimum withdrawal: USD 30; the public FAQ says automatic payouts are processed every Tuesday.
+- Default account limit: one partner account.
+- Public FAQ says account access is normally provided within 24 hours and a personal manager
+  contacts the partner within 48 hours.
+- It says traffic sources are generally accepted except intellectual-property violations,
+  incentivised traffic and fraudulent traffic.
+
+These are the program's published claims, not a guarantee of acceptance, Kenya eligibility,
+payment availability or the terms offered to this publisher. Confirm everything in the current
+contract and the authenticated dashboard.
+
+### Recommended onboarding sequence
+
+1. Start from the official 1xPartners homepage and choose Register / Become a partner. Use the
+   supplied multi.1xpartners.com partner page only after confirming the browser address bar ends
+   exactly in 1xpartners.com.
+2. Register once using the legal publisher / business identity, a controlled business email,
+   correct country, and a payout method held in the same legal name. Do not create duplicate
+   accounts.
+3. Describe Chezaport accurately: independent football information and statistical analysis;
+   provide the live website URL, actual traffic channels, target territories, audience age profile,
+   planned placements and current audience metrics. Do not invent traffic volume or claim
+   audiences you do not have.
+4. Complete identity/business and payment verification only inside the confirmed first-party
+   portal. Enable account security protections available to you; use a unique password and
+   protect the registered email account with MFA.
+5. When the manager contacts you, request the Kenya-specific written commercial offer:
+   RevShare percentage, CPA qualifying event and rate, Hybrid calculation, negative carryover,
+   attribution window, cookie duration, cross-device attribution, excluded traffic, sub-ID
+   support, payment method, currency, minimum payout, fees, payout schedule, tax treatment,
+   account suspension and termination provisions.
+6. Request approved creatives and the current list of eligible countries, products and domains.
+   Ask for written confirmation whether 1xBet can be promoted to Kenyan visitors and provide
+   the current Kenyan operating licence and GRA approval evidence for the exact destination URL.
+7. Only after legal approval, generate a campaign-specific tracking link and SubID for each
+   Chezaport placement. Ask the manager whether server-to-server postbacks are supported and
+   request the integration specification. Test clicks and conversion attribution before launch.
+8. Keep links, banners and affiliate redirects disabled until the legal and partner checks are
+   documented. Do not use cloaking, forced redirects, pop-unders, incentivised registrations,
+   misleading odds, guaranteed-win claims or promotions directed at minors.
+
+### Kenya-specific stop condition — do not promote 1xBet yet
+
+A current report of the Gambling Regulatory Authority's 2 November 2026 2026/27 clearance list
+states that 1xBet was not among the 11 operators listed at that date. Older 2025/26 licence
+references are not proof of a current 2026/27 licence. This is a material reason to keep all
+Kenya-targeted 1xBet links and creatives disabled until the Gambling Regulatory Authority
+confirms in writing that the operator and exact destination domain are currently licensed and
+authorised. Confirm directly with GRA; do not rely solely on an affiliate manager or old licence
+number. This is a legal compliance gate, not an assumption that the status can never change.
+
+Kenya's Gambling Control (Advertising) Regulations, 2026 require written Authority approval
+for gambling advertisements at least seven days before the planned start, and approved digital
+advertisements must be classified by the Kenya Film Classification Board before distribution.
+Media owners/platforms must ensure both approval and classification. The regulations specify
+warnings and operator details, restrict audiences, prohibit calls to action and prohibit content
+that appeals to minors. Ask Kenyan counsel and GRA to determine whether each affiliate link,
+editorial placement, native advert or banner is an advertisement requiring approval.
+
+Official / primary references:
+- 1xPartners public program and FAQ: https://1xpartners.com/
+- Partner registration platform: https://multi.1xpartners.com/partner
+- Kenya Gambling Control Act: https://kenyalaw.org/akn/ke/act/2025/14/
+- Kenya Gambling Control (Advertising) Regulations, 2026:
+  https://kenyalaw.org/akn/ke/act/ln/2026/114/eng@2026-06-29
+- GRA website: https://gra.go.ke/
 
 ## Release gates
 
