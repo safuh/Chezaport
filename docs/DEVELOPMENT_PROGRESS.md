@@ -362,7 +362,7 @@ runtime configuration outside Git.
 - Added a minimum data gate: six completed competition matches and at least three matches
   for each team. Sparse histories return an explicit insufficient-data response.
 - Added unit tests for probability normalization, sparse-data rejection and invalid scores.
-- Added onboarding guidance for AdSense and 1xPartners, including the partner programme's
+- Added onboarding guidance for AdSense and the former 1xPartners campaign, including the partner programme's
   public commission and payout terms, negative carryover, and Kenya advertising/licensing
   checks. Gambling affiliate links remain disabled pending written territory approval.
 - Important production limitation: the initial prediction model has not yet undergone

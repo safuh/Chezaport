@@ -43,6 +43,20 @@ services:
         value: "120"
       - key: MATCH_REPORT_RATE_LIMIT_PER_MINUTE
         value: "10"
+      - key: ADS_ENABLED
+        value: "false"
+      - key: ADS_PROVIDER
+        value: "none"
+      - key: ADSTERRA_PUBLISHER_SNIPPETS_VERIFIED
+        value: "false"
+      - key: AFFILIATE_ENABLED
+        value: "false"
+      - key: AFFILIATE_PROGRAM_NAME
+        value: "Jumia Affiliate Partner"
+      - key: AFFILIATE_ALLOWED_HOSTS
+        value: "[]"
+      - key: AFFILIATE_CAMPAIGNS
+        value: "{}"
 
   - type: worker
     name: chezaport-sync

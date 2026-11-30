@@ -68,8 +68,13 @@ class Settings(BaseSettings):
     match_report_rate_limit_per_minute: int = Field(default=10, ge=1, le=1_000)
     ads_enabled: bool = False
     affiliate_enabled: bool = False
+    affiliate_program_name: str = "Jumia Affiliate Partner"
+    affiliate_allowed_hosts: list[str] = Field(default_factory=list)
     affiliate_campaigns: dict[str, dict[str, str]] = Field(default_factory=dict)
     ads_provider: Literal["none", "adsense", "adsterra"] = "none"
+    # Adsterra stays fail-closed until publisher-dashboard snippets are verified.
+    adsterra_publisher_snippets_verified: bool = False
+    adsterra_native_banner_key: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
     ads_consent_platform_ready: bool = False
     adsense_publisher_id: str | None = Field(default=None, pattern=r"^ca-pub-[0-9]{16}$")
     adsense_slot_top_banner: str | None = Field(default=None, pattern=r"^[0-9]{8,16}$")

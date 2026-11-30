@@ -56,6 +56,8 @@ def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() ->
     settings = make_settings(
         ads_enabled=True,
         ads_provider="adsterra",
+        adsterra_publisher_snippets_verified=True,
+        adsterra_native_banner_key="a4ca86484ccd7abdf62892b27e818505",
         ads_consent_platform_ready=True,
     )
     with TestClient(create_app(settings)) as client:
@@ -66,26 +68,50 @@ def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() ->
     assert body["provider"] == "adsterra"
     assert body["publisher_id"] is None
     assert body["slots"] == {
-        "top_banner": {"key": "627338649fffaae68b07e76f96c74822", "width": 468, "height": 60},
-        "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"},
-        "sidebar": {"key": "89c8dcad6c478259fe0caf587a4d56eb", "width": 300, "height": 250},
-        "sidebar_compact": {"key": "90c72744674b1e05ba38c56eb48a71b1", "width": 160, "height": 300},
-        "sidebar_skyscraper": {
-            "key": "55db532dba29fff7f2881865cea244e8",
-            "width": 160,
-            "height": 600,
-        },
-        "bottom_banner": {"key": "a70b8e292e9c72c3c0659f53afc97753", "width": 728, "height": 90},
-        "mobile_banner": {"key": "147a4c6f039ff550dee455f0edcb6bfb", "width": 320, "height": 50},
+        "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"}
     }
     assert body["automatic_ads"] is True
     assert body["consent_required"] is False
+
+
+
+def test_adsterra_stays_disabled_until_publisher_snippets_are_verified() -> None:
+    settings = make_settings(
+        ads_enabled=True,
+        ads_provider="adsterra",
+        adsterra_publisher_snippets_verified=False,
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/v1/monetization/ads")
+
+    body = response.json()
+    assert body["enabled"] is False
+    assert body["provider"] == "none"
+    assert body["slots"] == {}
+    assert body["automatic_ads"] is False
+
+
+
+def test_adsterra_requires_a_publisher_native_unit_key() -> None:
+    settings = make_settings(
+        ads_enabled=True,
+        ads_provider="adsterra",
+        adsterra_publisher_snippets_verified=True,
+        adsterra_native_banner_key=None,
+    )
+    with TestClient(create_app(settings)) as client:
+        body = client.get("/api/v1/monetization/ads").json()
+
+    assert body["enabled"] is False
+    assert body["slots"] == {}
 
 
 def test_adsterra_is_not_blocked_by_the_adsense_cmp_flag() -> None:
     settings = make_settings(
         ads_enabled=True,
         ads_provider="adsterra",
+        adsterra_publisher_snippets_verified=True,
+        adsterra_native_banner_key="a4ca86484ccd7abdf62892b27e818505",
         ads_consent_platform_ready=False,
     )
     with TestClient(create_app(settings)) as client:
@@ -131,7 +157,7 @@ def test_ads_txt_uses_configured_publisher_id() -> None:
     assert response.text == "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n"
 
 
-def test_dashboard_loads_ads_automatically_without_a_consent_prompt() -> None:
+def test_dashboard_keeps_only_the_single_native_ad_unit_loader() -> None:
     with TestClient(create_app(make_settings())) as client:
         response = client.get("/")
 
@@ -140,11 +166,12 @@ def test_dashboard_loads_ads_automatically_without_a_consent_prompt() -> None:
     assert 'data-ad-placement="top_banner"' in response.text
     assert 'data-ad-placement="in_feed"' in response.text
     assert 'data-ad-placement="sidebar"' in response.text
-    assert 'data-ad-placement="sidebar_tower"' in response.text
+    assert 'data-ad-placement="sidebar_tower"' not in response.text
     assert 'data-ad-placement="bottom_banner"' in response.text
     assert "localStorage" not in response.text
     assert "renderAdSlots();" in response.text
-    assert "https://bauval.org/22/" in response.text
+    assert "https://bauval.org/21/" in response.text
+    assert "https://bauval.org/22/" not in response.text
     assert "627338649fffaae68b07e76f96c74822" not in response.text
     assert "55db532dba29fff7f2881865cea244e8" not in response.text
     assert "90c72744674b1e05ba38c56eb48a71b1" not in response.text
@@ -177,14 +204,15 @@ def test_invalid_adsense_publisher_id_is_rejected() -> None:
 def test_affiliate_links_are_only_exposed_for_edge_resolved_eligible_geo() -> None:
     settings = make_settings(
         affiliate_enabled=True,
+        affiliate_allowed_hosts=["affiliate.example"],
         affiliate_campaigns={
             "KE": {
-                "homepage_header": "https://szxfyykhub2g.com/L?tag=kenya_header",
-                "match_predictions": "https://szxfyykhub2g.com/L?tag=kenya_predictions",
-                "unknown_slot": "https://szxfyykhub2g.com/L?tag=ignored",
+                "homepage_header": "https://affiliate.example/L?tag=kenya_header",
+                "match_predictions": "https://affiliate.example/L?tag=kenya_predictions",
+                "unknown_slot": "https://affiliate.example/L?tag=ignored",
                 "bad_host": "https://example.com/not-our-partner",
             },
-            "UG": {"homepage_header": "https://szxfyykhub2g.com/L?tag=uganda"},
+            "UG": {"homepage_header": "https://affiliate.example/L?tag=uganda"},
         },
     )
     with TestClient(create_app(settings)) as client:
@@ -198,6 +226,7 @@ def test_affiliate_links_are_only_exposed_for_edge_resolved_eligible_geo() -> No
     assert kenya.json() == {
         "enabled": True,
         "country": "KE",
+        "partner_name": "Jumia Affiliate Partner",
         "placements": {
             "homepage_header": "/api/v1/monetization/affiliate/homepage_header",
             "match_predictions": "/api/v1/monetization/affiliate/match_predictions",
@@ -211,9 +240,10 @@ def test_affiliate_links_are_only_exposed_for_edge_resolved_eligible_geo() -> No
 def test_affiliate_redirect_uses_only_configured_campaign_destination() -> None:
     settings = make_settings(
         affiliate_enabled=True,
+        affiliate_allowed_hosts=["affiliate.example"],
         affiliate_campaigns={
             "KE": {
-                "homepage_header": "https://szxfyykhub2g.com/L?tag=kenya_header",
+                "homepage_header": "https://affiliate.example/L?tag=kenya_header",
             }
         },
     )
@@ -233,8 +263,22 @@ def test_affiliate_redirect_uses_only_configured_campaign_destination() -> None:
 
     assert blocked.status_code == 404
     assert redirected.status_code == 302
-    assert redirected.headers["location"] == "https://szxfyykhub2g.com/L?tag=kenya_header"
+    assert redirected.headers["location"] == "https://affiliate.example/L?tag=kenya_header"
     assert unknown_placement.status_code == 404
+
+
+
+def test_affiliate_campaign_is_rejected_without_partner_host_allowlist() -> None:
+    settings = make_settings(
+        affiliate_enabled=True,
+        affiliate_campaigns={
+            "KE": {"homepage_header": "https://affiliate.example/L?tag=kenya"}
+        },
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_KE)
+
+    assert response.json() == {"enabled": False, "country": "KE", "placements": {}}
 
 
 def test_affiliate_campaigns_are_disabled_by_default() -> None:

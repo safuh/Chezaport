@@ -1,8 +1,8 @@
 """Public advertising and GEO-aware affiliate monetization endpoints.
 
 Affiliate destinations are operator-configured per country and placement. The
-application only redirects to the approved 1xPartners tracking host; it never
-accepts an arbitrary destination from a visitor.
+application only redirects to an operator-configured, exact allowlisted partner host;
+it never accepts an arbitrary destination from a visitor.
 """
 
 import logging
@@ -21,7 +21,6 @@ AFFILIATE_PLACEMENTS = {
     "competition_page",
     "mobile_banner",
 }
-AFFILIATE_HOSTS = {"szxfyykhub2g.com"}
 
 
 def _country_code(request: Request) -> str | None:
@@ -47,6 +46,11 @@ def _eligible_links(request: Request) -> tuple[str | None, dict[str, str]]:
         return None, {}
     campaigns = settings.affiliate_campaigns
     country_links = campaigns.get(country, {})
+    allowed_hosts = {
+        host.strip().lower().rstrip(".")
+        for host in settings.affiliate_allowed_hosts
+        if host.strip()
+    }
     eligible: dict[str, str] = {}
     for placement, destination in country_links.items():
         if placement not in AFFILIATE_PLACEMENTS:
@@ -54,7 +58,9 @@ def _eligible_links(request: Request) -> tuple[str | None, dict[str, str]]:
         parsed = urlparse(destination)
         if (
             parsed.scheme == "https"
-            and parsed.hostname in AFFILIATE_HOSTS
+            and parsed.hostname is not None
+            and parsed.hostname.lower().rstrip(".") in allowed_hosts
+            and parsed.port in (None, 443)
             and not parsed.username
             and not parsed.password
         ):
@@ -67,39 +73,23 @@ async def get_ad_configuration(request: Request) -> dict[str, object]:
     """Return only the public configuration needed to render configured ad units."""
     settings = request.app.state.settings
     adsense_ready = bool(settings.ads_provider == "adsense" and settings.adsense_publisher_id)
-    adsterra_ready = settings.ads_provider == "adsterra"
+    adsterra_ready = bool(
+        settings.ads_provider == "adsterra"
+        and settings.adsterra_publisher_snippets_verified
+        and settings.adsterra_native_banner_key
+    )
     enabled = bool(
         settings.ads_enabled
         and ((adsense_ready and settings.ads_consent_platform_ready) or adsterra_ready)
     )
     if settings.ads_provider == "adsterra":
-        # Fixed in-page placements only. Popunders, social bars, direct links,
-        # and the tall skyscraper unit are intentionally excluded.
-        slots = {
-            "top_banner": {"key": "627338649fffaae68b07e76f96c74822", "width": 468, "height": 60},
-            "in_feed": {"kind": "container", "key": "a4ca86484ccd7abdf62892b27e818505"},
-            "sidebar": {"key": "89c8dcad6c478259fe0caf587a4d56eb", "width": 300, "height": 250},
-            "sidebar_compact": {
-                "key": "90c72744674b1e05ba38c56eb48a71b1",
-                "width": 160,
-                "height": 300,
-            },
-            "sidebar_skyscraper": {
-                "key": "55db532dba29fff7f2881865cea244e8",
-                "width": 160,
-                "height": 600,
-            },
-            "bottom_banner": {
-                "key": "a70b8e292e9c72c3c0659f53afc97753",
-                "width": 728,
-                "height": 90,
-            },
-            "mobile_banner": {
-                "key": "147a4c6f039ff550dee455f0edcb6bfb",
-                "width": 320,
-                "height": 50,
-            },
-        }
+        # One publisher-supplied native container unit only. Popunder,
+        # direct-link, unknown /14 and legacy /22 formats are excluded.
+        slots = (
+            {"in_feed": {"kind": "container", "key": settings.adsterra_native_banner_key}}
+            if adsterra_ready
+            else {}
+        )
     else:
         slots = {
             "top_banner": settings.adsense_slot_top_banner,
@@ -122,11 +112,13 @@ async def get_ad_configuration(request: Request) -> dict[str, object]:
 async def get_affiliate_configuration(request: Request, response: Response) -> dict[str, object]:
     """Expose only placements eligible for the request's edge-resolved country."""
     response.headers["Cache-Control"] = "private, no-store"
+    settings = request.app.state.settings
     country, links = _eligible_links(request)
-    api_prefix = request.app.state.settings.api_prefix.rstrip("/")
+    api_prefix = settings.api_prefix.rstrip("/")
     return {
         "enabled": bool(links),
         "country": country,
+        **({"partner_name": settings.affiliate_program_name} if links else {}),
         "placements": {
             placement: f"{api_prefix}/v1/monetization/affiliate/{placement}" for placement in links
         },
