@@ -141,10 +141,7 @@ async def redirect_affiliate(request: Request, placement: str) -> RedirectRespon
     destination = links.get(placement)
     if destination is None:
         raise HTTPException(status_code=404, detail="No affiliate campaign is eligible here")
-    logger.info(
-        "affiliate_click",
-        extra={"affiliate_country": country, "affiliate_placement": placement},
-    )
+    logger.info("affiliate_click country=%s placement=%s", country, placement)
     return RedirectResponse(
         destination, status_code=302, headers={"Cache-Control": "private, no-store"}
     )
