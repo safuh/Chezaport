@@ -461,16 +461,35 @@ class SportsIngestionService:
         if team is not None and team.sport_id != sport_id:
             raise ExternalIDConflictError("mapped team belongs to a different sport")
 
-        if team is None:
-            team = await self._session.scalar(
-                select(Team).where(Team.sport_id == sport_id, Team.slug == record.slug)
-            )
+        # Provider IDs, not display slugs, define team identity. Different
+        # clubs can share a slug (for example, same-named clubs in different
+        # countries), so never attach a new provider ID to an existing team
+        # solely because its slug matches.
         created = team is None
         if team is None:
+            slug = record.slug
+            slug_exists = await self._session.scalar(
+                select(Team.id).where(Team.sport_id == sport_id, Team.slug == slug)
+            )
+            if slug_exists is not None:
+                suffix = "".join(
+                    character for character in record.external_id.lower() if character.isalnum()
+                )[:24]
+                suffix = suffix or "provider"
+                slug = f"{slug[:140]}-{suffix}"
+                suffix_number = 2
+                while (
+                    await self._session.scalar(
+                        select(Team.id).where(Team.sport_id == sport_id, Team.slug == slug)
+                    )
+                    is not None
+                ):
+                    slug = f"{record.slug[:130]}-{suffix}-{suffix_number}"
+                    suffix_number += 1
             team = Team(
                 sport_id=sport_id,
                 name=record.name,
-                slug=record.slug,
+                slug=slug,
                 short_name=record.short_name,
                 country_id=await self._country_id(record.country_code, record.country_name),
             )

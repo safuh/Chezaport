@@ -295,3 +295,36 @@ async def test_fixture_import_rejects_team_from_another_sport(session_factory) -
         assert "same sport" in (report.items[0].error or "")
         assert await session.scalar(select(func.count()).select_from(Fixture)) == 0
         await session.commit()
+
+
+async def test_distinct_provider_teams_with_same_slug_remain_distinct(session_factory) -> None:
+    async with session_factory() as session:
+        await seed_football(session)
+        service = SportsIngestionService(session, "football-data-org")
+        records = [
+            ProviderTeam(
+                external_id="64",
+                name="Liverpool FC",
+                slug="liverpool",
+                country_code="ENG",
+                country_name="England",
+            ),
+            ProviderTeam(
+                external_id="6989",
+                name="CAR Independiente del Valle",
+                slug="liverpool",
+                country_code="ECU",
+                country_name="Ecuador",
+            ),
+        ]
+
+        report = await service.import_teams(records)
+
+        assert report.created == 2
+        assert report.failed == 0
+        assert report.items[0].canonical_id != report.items[1].canonical_id
+        teams = list((await session.scalars(select(Team).order_by(Team.id))).all())
+        assert len(teams) == 2
+        assert len({team.slug for team in teams}) == 2
+        assert await session.scalar(select(func.count()).select_from(ExternalIDMapping)) == 2
+        await session.commit()
