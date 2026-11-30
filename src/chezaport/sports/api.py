@@ -1792,8 +1792,6 @@ async def get_fixture_report(
     await session.commit()
     return report
 
-
-
 @router.get("/fixtures/{fixture_id}/intelligence")
 async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict[str, object]:
     """Return an auditable statistical forecast for a future scheduled fixture."""
