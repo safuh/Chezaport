@@ -104,7 +104,7 @@ class FootballDataOrgProvider:
         for item in seasons:
             start = _optional_date(item.get("startDate"))
             end = _optional_date(item.get("endDate"))
-            season_id = str(start.year) if start is not None else ""
+            season_id = f"{competition_id}:{start.year}" if start is not None else ""
             if not season_id:
                 continue
             normalized[season_id] = ProviderSeason(
@@ -169,9 +169,9 @@ class FootballDataOrgProvider:
             season = item.get("season") or {}
             season_start = _optional_date(season.get("startDate"))
             season_key = (
-                str(season_start.year)
+                f"{competition_external_id}:{season_start.year}"
                 if season_start is not None
-                else _season_query(season_external_id)
+                else season_external_id
             )
             score = item.get("score") or {}
             full_time = score.get("fullTime") or {}
@@ -399,9 +399,10 @@ def _season_name(start: date | None, end: date | None) -> str:
 
 
 def _season_query(value: str) -> str:
-    result = value.strip()
+    """Extract the provider's season year from a competition-scoped mapping key."""
+    result = value.strip().rsplit(":", maxsplit=1)[-1]
     if not result.isdigit() or len(result) != 4:
-        raise ValueError("season_external_id must be a four-digit season start year")
+        raise ValueError("season_external_id must end with a four-digit season start year")
     return result
 
 

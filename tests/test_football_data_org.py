@@ -84,7 +84,7 @@ async def test_fetch_seasons_uses_start_year_as_query_identifier(provider_factor
     seasons = await provider.fetch_seasons("2021")
 
     assert len(seasons) == 1
-    assert seasons[0].external_id == "2025"
+    assert seasons[0].external_id == "2021:2025"
     assert seasons[0].name == "2025/26"
     assert seasons[0].is_current is True
 
@@ -143,13 +143,15 @@ async def test_fetch_fixtures_maps_status_scores_and_timezone(provider_factory):
         )
 
     provider = provider_factory(handler)
-    fixtures = await provider.fetch_fixtures("2021", "2025", since=datetime(2025, 8, 1, tzinfo=UTC))
+    fixtures = await provider.fetch_fixtures(
+        "2021", "2021:2025", since=datetime(2025, 8, 1, tzinfo=UTC)
+    )
 
     assert len(fixtures) == 1
     assert fixtures[0].status is FixtureStatus.FINISHED
     assert fixtures[0].home_score == 2
     assert fixtures[0].away_score == 1
-    assert fixtures[0].season_external_id == "2025"
+    assert fixtures[0].season_external_id == "2021:2025"
     assert fixtures[0].kickoff_at.utcoffset().total_seconds() == 0
 
 
