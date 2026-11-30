@@ -45,7 +45,6 @@ from chezaport.sports.services.analytics import (
     calculate_team_season_comparison,
     calculate_team_season_statistics,
 )
-from chezaport.sports.services.prediction_engine import build_fixture_forecast
 from chezaport.sports.services.match_report_persistence import (
     backfill_cached_fixture_reports,
     replace_canonical_fixture_report,
@@ -54,6 +53,7 @@ from chezaport.sports.services.player_intelligence import (
     build_player_career,
     build_team_player_contributions,
 )
+from chezaport.sports.services.prediction_engine import build_fixture_forecast
 
 router = APIRouter(tags=["sports"])
 _bearer = HTTPBearer(auto_error=False)
