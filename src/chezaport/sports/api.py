@@ -49,6 +49,7 @@ from chezaport.sports.services.match_report_persistence import (
     backfill_cached_fixture_reports,
     replace_canonical_fixture_report,
 )
+from chezaport.sports.services.prediction_engine import build_fixture_forecast
 from chezaport.sports.services.player_intelligence import (
     build_player_career,
     build_team_player_contributions,
@@ -1791,6 +1792,117 @@ async def get_fixture_report(
     await session.commit()
     return report
 
+
+
+@router.get("/fixtures/{fixture_id}/intelligence")
+async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict[str, object]:
+    """Return an auditable statistical forecast for a future scheduled fixture."""
+    fixture = await session.get(Fixture, fixture_id)
+    if fixture is None:
+        raise HTTPException(status_code=404, detail="Fixture not found")
+    kickoff = fixture.kickoff_at
+    if kickoff.tzinfo is None:
+        kickoff = kickoff.replace(tzinfo=UTC)
+    if fixture.status != "scheduled" or kickoff <= datetime.now(UTC):
+        raise HTTPException(status_code=409, detail="Forecasts are available for future scheduled fixtures only")
+
+    home = aliased(Team)
+    away = aliased(Team)
+    statement = (
+        select(Fixture, home.name, away.name)
+        .join(home, Fixture.home_team_id == home.id)
+        .join(away, Fixture.away_team_id == away.id)
+        .where(
+            Fixture.competition_id == fixture.competition_id,
+            Fixture.season_id == fixture.season_id,
+            Fixture.status == "finished",
+            Fixture.home_score.is_not(None),
+            Fixture.away_score.is_not(None),
+            Fixture.kickoff_at < fixture.kickoff_at,
+        )
+        .order_by(Fixture.kickoff_at.desc(), Fixture.id.desc())
+        .limit(240)
+    )
+    history_rows = (await session.execute(statement)).all()
+    observations = [
+        {
+            "home_team_id": row[0].home_team_id,
+            "away_team_id": row[0].away_team_id,
+            "home_score": row[0].home_score,
+            "away_score": row[0].away_score,
+        }
+        for row in history_rows
+    ]
+    forecast = build_fixture_forecast(
+        home_team_id=fixture.home_team_id,
+        away_team_id=fixture.away_team_id,
+        observations=observations,
+    )
+
+    async def recent_starters(team_id: str) -> dict[str, object]:
+        fixture_ids = list((await session.scalars(
+            select(Fixture.id).where(
+                Fixture.competition_id == fixture.competition_id,
+                Fixture.season_id == fixture.season_id,
+                Fixture.status == "finished",
+                Fixture.kickoff_at < fixture.kickoff_at,
+                or_(Fixture.home_team_id == team_id, Fixture.away_team_id == team_id),
+            ).order_by(Fixture.kickoff_at.desc(), Fixture.id.desc()).limit(5)
+        )).all())
+        if not fixture_ids:
+            return {"status": "unavailable", "source_matches": 0, "candidates": [], "note": "No previous completed fixtures are available."}
+        player_mapping = aliased(ExternalIDMapping)
+        team_mapping = aliased(ExternalIDMapping)
+        participation = FixturePlayerParticipation
+        query = (
+            select(
+                Player.id.label("player_id"),
+                Player.display_name.label("player_name"),
+                Player.position.label("position"),
+                func.count(participation.id).label("starts"),
+            )
+            .join(player_mapping, (player_mapping.entity_type == "player") & (player_mapping.entity_id == Player.id))
+            .join(participation, (participation.provider == player_mapping.provider) & (participation.player_external_id == player_mapping.external_id))
+            .join(team_mapping, (team_mapping.provider == participation.provider) & (team_mapping.entity_type == "team") & (team_mapping.entity_id == team_id) & (team_mapping.external_id == participation.team_external_id))
+            .where(participation.fixture_id.in_(fixture_ids), participation.is_starter.is_(True))
+            .group_by(Player.id, Player.display_name, Player.position)
+            .order_by(func.count(participation.id).desc(), Player.display_name.asc())
+            .limit(11)
+        )
+        rows = (await session.execute(query)).mappings().all()
+        candidates = [
+            {
+                "player_id": row["player_id"],
+                "player_name": row["player_name"],
+                "position": row["position"],
+                "starts_in_last_five": int(row["starts"]),
+            }
+            for row in rows
+        ]
+        return {
+            "status": "partial" if len(candidates) < 7 else "historical_candidates",
+            "source_matches": len(fixture_ids),
+            "candidates": candidates,
+            "note": "Historical provider-linked starters only. Not a confirmed XI; injuries, suspensions and tactical changes are not modelled.",
+        }
+
+    home_selection = await recent_starters(fixture.home_team_id)
+    away_selection = await recent_starters(fixture.away_team_id)
+    home_team = await session.get(Team, fixture.home_team_id)
+    away_team = await session.get(Team, fixture.away_team_id)
+    return {
+        "fixture": {
+            "id": fixture.id,
+            "kickoff_at": fixture.kickoff_at,
+            "home_team_id": fixture.home_team_id,
+            "home_team_name": home_team.name if home_team else "Home team",
+            "away_team_id": fixture.away_team_id,
+            "away_team_name": away_team.name if away_team else "Away team",
+        },
+        "forecast": forecast,
+        "team_selection": {"home": home_selection, "away": away_selection},
+        "disclaimer": "Experimental statistical information, not an LLM response, confirmed team sheet, betting recommendation or guarantee. Probabilities are not yet independently back-tested or calibrated.",
+    }
 
 async def _validate_competition_season(
     session: AsyncSession, competition_id: str, season_id: str
