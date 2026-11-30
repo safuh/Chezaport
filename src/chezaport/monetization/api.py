@@ -5,7 +5,6 @@ application only redirects to the approved 1xPartners tracking host; it never
 accepts an arbitrary destination from a visitor.
 """
 
-import hmac
 import logging
 from urllib.parse import urlparse
 
@@ -26,12 +25,13 @@ AFFILIATE_HOSTS = {"szxfyykhub2g.com"}
 
 
 def _country_code(request: Request) -> str | None:
-    """Read GEO only from a trusted edge that proves possession of a shared secret."""
-    token = request.app.state.settings.affiliate_geo_token
-    supplied = request.headers.get("x-chezaport-geo-token", "")
-    if not token or not hmac.compare_digest(token, supplied):
+    """Read country from the Cloudflare edge, which overwrites visitor-supplied GEO."""
+    # The Render service is served behind Cloudflare. Require Cloudflare's edge
+    # request markers as well as its country header; never trust query parameters
+    # or generic X-Forwarded-* values for campaign eligibility.
+    if not request.headers.get("cf-ray") or not request.headers.get("cf-connecting-ip"):
         return None
-    for header in ("cf-ipcountry", "cloudfront-viewer-country", "x-vercel-ip-country"):
+    for header in ("cf-ipcountry",):
         value = request.headers.get(header, "").strip().upper()
         if len(value) == 2 and value.isalpha() and value != "XX":
             return value

@@ -68,7 +68,6 @@ class Settings(BaseSettings):
     match_report_rate_limit_per_minute: int = Field(default=10, ge=1, le=1_000)
     ads_enabled: bool = False
     affiliate_enabled: bool = False
-    affiliate_geo_token: str | None = Field(default=None, min_length=32)
     affiliate_campaigns: dict[str, dict[str, str]] = Field(default_factory=dict)
     ads_provider: Literal["none", "adsense", "adsterra"] = "none"
     ads_consent_platform_ready: bool = False

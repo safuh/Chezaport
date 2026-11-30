@@ -3,9 +3,8 @@ from fastapi.testclient import TestClient
 from chezaport.app import create_app
 from chezaport.core.config import Settings
 
-GEO_TOKEN = "test-geo-token-value-that-is-long-enough"
-GEO_HEADERS_KE = {"CF-IPCountry": "KE", "X-Chezaport-Geo-Token": GEO_TOKEN}
-GEO_HEADERS_UG = {"CF-IPCountry": "UG", "X-Chezaport-Geo-Token": GEO_TOKEN}
+GEO_HEADERS_KE = {"CF-IPCountry": "KE", "CF-Ray": "test-ray", "CF-Connecting-IP": "203.0.113.10"}
+GEO_HEADERS_UG = {"CF-IPCountry": "UG", "CF-Ray": "test-ray", "CF-Connecting-IP": "203.0.113.11"}
 
 
 def make_settings(**overrides: object) -> Settings:
@@ -178,7 +177,6 @@ def test_invalid_adsense_publisher_id_is_rejected() -> None:
 def test_affiliate_links_are_only_exposed_for_edge_resolved_eligible_geo() -> None:
     settings = make_settings(
         affiliate_enabled=True,
-        affiliate_geo_token=GEO_TOKEN,
         affiliate_campaigns={
             "KE": {
                 "homepage_header": "https://szxfyykhub2g.com/L?tag=kenya_header",
@@ -215,7 +213,6 @@ def test_affiliate_links_are_only_exposed_for_edge_resolved_eligible_geo() -> No
 def test_affiliate_redirect_uses_only_configured_campaign_destination() -> None:
     settings = make_settings(
         affiliate_enabled=True,
-        affiliate_geo_token=GEO_TOKEN,
         affiliate_campaigns={
             "KE": {
                 "homepage_header": "https://szxfyykhub2g.com/L?tag=kenya_header",

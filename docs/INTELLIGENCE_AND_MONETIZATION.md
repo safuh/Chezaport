@@ -122,16 +122,13 @@ AFFILIATE_ENABLED=true
 AFFILIATE_CAMPAIGNS={"KE":{"homepage_header":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_header&site=6426458&ad=2804","match_predictions":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_match_predictions&site=6426458&ad=2804","fixture_analysis":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_fixture_analysis&site=6426458&ad=2804","competition_page":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_competition_page&site=6426458&ad=2804","mobile_banner":"https://szxfyykhub2g.com/L?tag=d_6426458m_2804c_kenya_mobile_banner&site=6426458&ad=2804"}}
 ```
 
-The current public Render hostname is `chezaport-web.onrender.com`. The affiliate API does not
-infer a visitor's country from that hostname or from a user-supplied query parameter. For
-production GEO routing, put the site behind a trusted CDN/proxy that supplies a country header
-such as Cloudflare `CF-IPCountry`, and inject `X-Chezaport-Geo-Token` using a Worker secret.
-The repository includes `cloudflare/chezaport-geo-worker.js` as the origin proxy. Route the
-custom domain through that Worker, set its `CHEZAPORT_GEO_TOKEN` secret to the same value as
-Render `AFFILIATE_GEO_TOKEN`, and keep the Render origin as `chezaport-web.onrender.com`.
-The Worker overwrites visitor-supplied GEO headers with Cloudflare edge country data. Without
-the Worker route and matching secret, affiliate placements remain hidden and redirects return
-404. Do not configure an all-country fallback to a Kenya campaign. Do not configure an all-country fallback to a Kenya campaign.
+The public Render hostname `chezaport-web.onrender.com` is already served through Cloudflare.
+The API uses the edge country header and requires Cloudflare request markers; it ignores a
+visitor-supplied country query parameter or header without those markers. A live request from
+Kenya returned the `KE` country code even when a different country header was supplied,
+indicating the edge overwrites the visitor value. If the service is moved behind another CDN,
+revalidate its GEO header trust model before enabling affiliate campaigns. Do not configure an
+all-country fallback to a Kenya campaign. Do not configure an all-country fallback to a Kenya campaign.
 
 Display advertising and affiliate marketing are independent revenue channels. Adsterra fixed
 in-page units remain separate from 1xPartners referrals. The affiliate disclosure is visible
