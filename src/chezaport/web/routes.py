@@ -19,12 +19,7 @@ async def sports_dashboard() -> HTMLResponse:
 async def ads_txt(request: Request) -> PlainTextResponse:
     """Publish the standard AdSense seller declaration at the required root path."""
     settings = request.app.state.settings
-    if not (
-        settings.ads_enabled
-        and settings.ads_provider == "adsense"
-        and settings.adsense_publisher_id
-        and settings.ads_consent_platform_ready
-    ):
+    if settings.ads_provider != "adsense" or not settings.adsense_publisher_id:
         return PlainTextResponse("", status_code=404)
     publisher = settings.adsense_publisher_id.removeprefix("ca-pub-")
     return PlainTextResponse(

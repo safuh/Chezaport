@@ -51,6 +51,9 @@ review before enabling ad tags on pages containing gambling-related content or l
    Save each unit and choose Save and get code.
 5. The publisher ID is the ca-pub-... value in the site-wide code. Each ad unit has a
    separate numeric data-ad-slot value. Never substitute the publisher ID for a slot ID.
+   Once the publisher ID is configured with ADS_PROVIDER=adsense, Chezaport publishes the
+   matching root-level ads.txt seller declaration even while ad delivery remains disabled;
+   this allows the file to be crawled before the consent and ad-serving gates are opened.
 6. Keep delivery disabled until site approval, policy review, privacy disclosures and
    appropriate consent integration are complete. For personalized ads in EEA, UK and
    Switzerland, Google requires a Google-certified CMP integrated with IAB TCF.

@@ -49,11 +49,25 @@ def test_ads_require_explicit_provider_enablement_and_publisher() -> None:
     assert body["automatic_ads"] is False
 
 
-def test_ads_txt_is_not_published_when_ads_are_disabled() -> None:
+def test_ads_txt_is_not_published_without_a_publisher_id() -> None:
     with TestClient(create_app(make_settings())) as client:
         response = client.get("/ads.txt")
 
     assert response.status_code == 404
+
+
+def test_ads_txt_is_available_before_ad_delivery_is_enabled() -> None:
+    settings = make_settings(
+        ads_enabled=False,
+        ads_provider="adsense",
+        adsense_publisher_id="ca-pub-1234567890123456",
+        ads_consent_platform_ready=False,
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/ads.txt")
+
+    assert response.status_code == 200
+    assert response.text == "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n"
 
 
 def test_ads_txt_uses_configured_publisher_id() -> None:

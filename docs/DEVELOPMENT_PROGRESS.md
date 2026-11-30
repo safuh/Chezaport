@@ -376,3 +376,6 @@ runtime configuration outside Git.
   loss, goal-market Brier scores, total-goals MAE, outcome accuracy and calibration bins.
   The evaluator excludes same-kickoff fixtures from each other's histories and labels
   samples under 30 forecasts as limited rather than production-approved.
+
+- Decoupled the root ads.txt seller declaration from ad delivery: a configured AdSense
+  publisher can be verified by crawlers while ads remain disabled pending consent setup.
