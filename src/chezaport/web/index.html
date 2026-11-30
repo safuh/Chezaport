@@ -445,10 +445,10 @@
       const units=placements;
       const mobile=window.matchMedia('(max-width: 600px)').matches;
       const selected={
-        top_banner: units.top_banner,
+        top_banner: mobile ? units.mobile_banner : units.top_banner,
         in_feed: units.in_feed,
         sidebar: units.sidebar,
-        bottom_banner: mobile ? units.mobile_banner : units.bottom_banner,
+        bottom_banner: mobile ? null : units.bottom_banner,
       };
       const loadUnit=(slot,unit)=>new Promise(resolve=>{
         if(!slot||!unit){resolve();return}
