@@ -53,12 +53,21 @@ def build_fixture_forecast(
             "home_goals": home_goals, "away_goals": away_goals,
         })
 
-    home_matches = [r for r in matches if r["home_team_id"] == home_team_id or r["away_team_id"] == home_team_id]
-    away_matches = [r for r in matches if r["home_team_id"] == away_team_id or r["away_team_id"] == away_team_id]
+    home_matches = [
+        r for r in matches
+        if r["home_team_id"] == home_team_id or r["away_team_id"] == home_team_id
+    ]
+    away_matches = [
+        r for r in matches
+        if r["home_team_id"] == away_team_id or r["away_team_id"] == away_team_id
+    ]
     if len(matches) < 6 or len(home_matches) < 3 or len(away_matches) < 3:
         return {
             "status": "insufficient_data",
-            "message": "At least six completed competition matches and three matches for each team are required. No forecast has been fabricated.",
+            "message": (
+                "At least six completed competition matches and three matches for "
+                "each team are required. No forecast has been fabricated."
+            ),
             "model": MODEL_NAME,
             "model_version": MODEL_VERSION,
             "sample": {
@@ -84,9 +93,24 @@ def build_fixture_forecast(
             score_key, concede_key = "away_goals", "home_goals"
             score_base, concede_base = league_away, league_home
         if len(selected) < 2:
-            selected = [r for r in matches if r["home_team_id"] == team_id or r["away_team_id"] == team_id]
-            scored = [(r["home_goals"] if r["home_team_id"] == team_id else r["away_goals"], 0.88**i) for i,r in enumerate(selected)]
-            conceded = [(r["away_goals"] if r["home_team_id"] == team_id else r["home_goals"], 0.88**i) for i,r in enumerate(selected)]
+            selected = [
+                r for r in matches
+                if r["home_team_id"] == team_id or r["away_team_id"] == team_id
+            ]
+            scored = [
+                (
+                    r["home_goals"] if r["home_team_id"] == team_id else r["away_goals"],
+                    0.88**i,
+                )
+                for i, r in enumerate(selected)
+            ]
+            conceded = [
+                (
+                    r["away_goals"] if r["home_team_id"] == team_id else r["home_goals"],
+                    0.88**i,
+                )
+                for i, r in enumerate(selected)
+            ]
             score_base = concede_base = (league_home + league_away) / 2
         else:
             scored = [(r[score_key], 0.88**i) for i,r in enumerate(selected)]
@@ -96,10 +120,8 @@ def build_fixture_forecast(
             _weighted_average(conceded, PRIOR_STRENGTH, concede_base),
         )
 
-    home_attack, _home_defence = rates(home_team_id, "home")
-    away_attack, _away_defence = rates(away_team_id, "away")
-    _away_attack, away_defence = rates(away_team_id, "away")
-    _home_attack, home_defence = rates(home_team_id, "home")
+    home_attack, home_defence = rates(home_team_id, "home")
+    away_attack, away_defence = rates(away_team_id, "away")
     expected_home = max(0.15, min(4.5, home_attack * away_defence / league_home))
     expected_away = max(0.15, min(4.5, away_attack * home_defence / league_away))
     home_dist, away_dist = _poisson(expected_home), _poisson(expected_away)
@@ -121,7 +143,11 @@ def build_fixture_forecast(
                 btts += probability
             scorelines.append({"score": f"{hg}-{ag}", "probability": probability})
     scorelines.sort(key=lambda item: item["probability"], reverse=True)
-    confidence = "moderate" if len(home_matches) >= 6 and len(away_matches) >= 6 and len(matches) >= 18 else "low"
+    confidence = (
+        "moderate"
+        if len(home_matches) >= 6 and len(away_matches) >= 6 and len(matches) >= 18
+        else "low"
+    )
     return {
         "status": "ready",
         "model": MODEL_NAME,
