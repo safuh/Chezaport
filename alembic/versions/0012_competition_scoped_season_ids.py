@@ -20,27 +20,29 @@ def upgrade() -> None:
     mappings = sa.Table("external_id_mappings", sa.MetaData(), autoload_with=bind)
     seasons = sa.Table("seasons", sa.MetaData(), autoload_with=bind)
     competition_mapping = mappings.alias("competition_mapping")
-    rows = bind.execute(
-        sa.select(
-            mappings.c.id,
-            competition_mapping.c.external_id.label("competition_external_id"),
-            seasons.c.start_date,
-        )
-        .select_from(
-            mappings.join(seasons, mappings.c.entity_id == seasons.c.id).join(
-                competition_mapping,
-                sa.and_(
-                    competition_mapping.c.provider == mappings.c.provider,
-                    competition_mapping.c.entity_type == "competition",
-                    competition_mapping.c.entity_id == seasons.c.competition_id,
-                ),
+    rows = list(
+        bind.execute(
+            sa.select(
+                mappings.c.id,
+                competition_mapping.c.external_id.label("competition_external_id"),
+                seasons.c.start_date,
             )
-        )
-        .where(
-            mappings.c.provider == "football-data-org",
-            mappings.c.entity_type == "season",
-        )
-    ).mappings()
+            .select_from(
+                mappings.join(seasons, mappings.c.entity_id == seasons.c.id).join(
+                    competition_mapping,
+                    sa.and_(
+                        competition_mapping.c.provider == mappings.c.provider,
+                        competition_mapping.c.entity_type == "competition",
+                        competition_mapping.c.entity_id == seasons.c.competition_id,
+                    ),
+                )
+            )
+            .where(
+                mappings.c.provider == "football-data-org",
+                mappings.c.entity_type == "season",
+            )
+        ).mappings()
+    )
     for row in rows:
         start_date = row["start_date"]
         year = start_date.year if hasattr(start_date, "year") else int(str(start_date)[:4])
