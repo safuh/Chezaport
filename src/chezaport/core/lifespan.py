@@ -42,7 +42,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             async with engine.connect() as connection:
                 await connection.execute(text("SELECT 1"))
         app.state.startup_complete = True
-        if settings.sports_sync_enabled and settings.football_data_api_token:
+        if (
+            settings.environment.value != "test"
+            and settings.sports_sync_enabled
+            and settings.football_data_api_token
+        ):
             sync_task = asyncio.create_task(
                 run_sports_sync_worker(settings, session_factory),
                 name="chezaport-sports-sync",
