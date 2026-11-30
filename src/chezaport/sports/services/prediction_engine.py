@@ -4,6 +4,7 @@ This is a statistical baseline, not a language model. It estimates goal rates
 from strictly pre-kick-off completed fixtures and exposes sample coverage and
 calibration status alongside every forecast.
 """
+
 from __future__ import annotations
 
 from math import exp
@@ -48,18 +49,20 @@ def build_fixture_forecast(
             continue
         if home_goals < 0 or away_goals < 0 or home_id == away_id:
             continue
-        matches.append({
-            "home_team_id": home_id, "away_team_id": away_id,
-            "home_goals": home_goals, "away_goals": away_goals,
-        })
+        matches.append(
+            {
+                "home_team_id": home_id,
+                "away_team_id": away_id,
+                "home_goals": home_goals,
+                "away_goals": away_goals,
+            }
+        )
 
     home_matches = [
-        r for r in matches
-        if r["home_team_id"] == home_team_id or r["away_team_id"] == home_team_id
+        r for r in matches if r["home_team_id"] == home_team_id or r["away_team_id"] == home_team_id
     ]
     away_matches = [
-        r for r in matches
-        if r["home_team_id"] == away_team_id or r["away_team_id"] == away_team_id
+        r for r in matches if r["home_team_id"] == away_team_id or r["away_team_id"] == away_team_id
     ]
     if len(matches) < 6 or len(home_matches) < 3 or len(away_matches) < 3:
         return {
@@ -80,8 +83,8 @@ def build_fixture_forecast(
 
     weighted_home = [(r["home_goals"], 0.88**i) for i, r in enumerate(matches)]
     weighted_away = [(r["away_goals"], 0.88**i) for i, r in enumerate(matches)]
-    league_home = max(0.2, sum(v*w for v,w in weighted_home) / sum(w for _,w in weighted_home))
-    league_away = max(0.2, sum(v*w for v,w in weighted_away) / sum(w for _,w in weighted_away))
+    league_home = max(0.2, sum(v * w for v, w in weighted_home) / sum(w for _, w in weighted_home))
+    league_away = max(0.2, sum(v * w for v, w in weighted_away) / sum(w for _, w in weighted_away))
 
     def rates(team_id: str, venue: str) -> tuple[float, float]:
         if venue == "home":
@@ -94,8 +97,7 @@ def build_fixture_forecast(
             score_base, concede_base = league_away, league_home
         if len(selected) < 2:
             selected = [
-                r for r in matches
-                if r["home_team_id"] == team_id or r["away_team_id"] == team_id
+                r for r in matches if r["home_team_id"] == team_id or r["away_team_id"] == team_id
             ]
             scored = [
                 (
@@ -113,8 +115,8 @@ def build_fixture_forecast(
             ]
             score_base = concede_base = (league_home + league_away) / 2
         else:
-            scored = [(r[score_key], 0.88**i) for i,r in enumerate(selected)]
-            conceded = [(r[concede_key], 0.88**i) for i,r in enumerate(selected)]
+            scored = [(r[score_key], 0.88**i) for i, r in enumerate(selected)]
+            conceded = [(r[concede_key], 0.88**i) for i, r in enumerate(selected)]
         return (
             _weighted_average(scored, PRIOR_STRENGTH, score_base),
             _weighted_average(conceded, PRIOR_STRENGTH, concede_base),
