@@ -32,6 +32,10 @@ def test_sparse_data_does_not_generate_probabilities() -> None:
 
 
 def test_negative_scores_are_ignored() -> None:
-    result = build_fixture_forecast(home_team_id="a", away_team_id="b", observations=[observation("a", "b", -1, 2)])
+    result = build_fixture_forecast(
+        home_team_id="a",
+        away_team_id="b",
+        observations=[observation("a", "b", -1, 2)],
+    )
     assert result["status"] == "insufficient_data"
     assert result["sample"]["competition_matches"] == 0
