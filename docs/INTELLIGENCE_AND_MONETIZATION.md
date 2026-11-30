@@ -13,11 +13,15 @@ Injuries, suspensions, tactical changes, weather and travel are not modelled.
 
 The minimum data gate is six completed competition matches and three matches for each team.
 Sparse samples return an explicit insufficient-data state rather than invented probabilities.
-The first release is not back-tested or calibrated. Before calling it predictive-grade, run
-chronological rolling-origin evaluation and report Brier score, log loss, calibration curves,
-goal-count error and coverage by competition/season. Persist model version, training cutoff
-and feature provenance with future forecasts. The interface is AI-analyst styled, but this
-is a statistical model, not a language model.
+The initial model has a chronological evaluation path at the admin-only endpoint
+`GET /api/v1/ops/prediction-backtest?competition_id=...&season_id=...`. It requires a
+sync-operator bearer token and reports multiclass Brier score, log loss, over-2.5 and BTTS
+Brier scores, total-goals MAE, most-likely-outcome accuracy and home-win calibration bins.
+The evaluator excludes simultaneous kick-offs from one another's histories and returns the
+scored forecast records for audit. A result with fewer than 30 scored forecasts is labelled
+limited-sample and is not production approval. Persist model version, training cutoff and
+feature provenance with future forecasts. The interface is AI-analyst styled, but this is a
+statistical model, not a language model.
 
 ## Monetization recommendation
 

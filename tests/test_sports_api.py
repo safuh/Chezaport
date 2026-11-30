@@ -173,6 +173,13 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
         competitions = client.get("/api/v1/competitions", params={"sport_id": sport_id})
         fixtures = client.get("/api/v1/fixtures", params={"competition_id": competition_id})
         fixture_detail = client.get(f"/api/v1/fixtures/{fixtures.json()['items'][0]['id']}")
+        fixture_intelligence = client.get(
+            f"/api/v1/fixtures/{fixtures.json()['items'][0]['id']}/intelligence"
+        )
+        prediction_backtest_without_operator = client.get(
+            "/api/v1/ops/prediction-backtest",
+            params={"competition_id": competition_id, "season_id": season_id},
+        )
         missing_fixture = client.get("/api/v1/fixtures/not-a-real-fixture")
         missing_fixture_report = client.get("/api/v1/fixtures/not-a-real-fixture/report")
         fixture_without_provider_report = client.get(
@@ -235,6 +242,8 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert sync_runs.status_code == 401
     assert quality_issues.status_code == 401
     assert fixture_reconciliation.status_code == 401
+    assert prediction_backtest_without_operator.status_code == 401
+    assert fixture_intelligence.status_code == 409
     assert identity_reconciliation.status_code == 401
     assert freshness.status_code == 200
     assert freshness.json()[0]["provider"] == "demo-provider"
@@ -258,6 +267,7 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert "display refresh 30s" in dashboard.text
     assert "Football-Data.org API" in dashboard.text
     assert "Match centre" in dashboard.text
+    assert "AI match analyst" in dashboard.text
     assert "/matchdays" in dashboard.text
     assert "Matchday summaries" in dashboard.text
     assert "loadFixture" in dashboard.text

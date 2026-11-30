@@ -371,3 +371,8 @@ runtime configuration outside Git.
 - Local validation: Ruff format/lint, mypy (64 source files), full pytest suite
   (173 passed, 2 skipped), package build and twine checks passed. GitHub CI/CodeQL and
   Render deployment for the latest change are still being verified.
+
+- Added an admin-only chronological walk-forward backtest endpoint with Brier score, log
+  loss, goal-market Brier scores, total-goals MAE, outcome accuracy and calibration bins.
+  The evaluator excludes same-kickoff fixtures from each other's histories and labels
+  samples under 30 forecasts as limited rather than production-approved.

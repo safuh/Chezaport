@@ -53,6 +53,7 @@ from chezaport.sports.services.player_intelligence import (
     build_player_career,
     build_team_player_contributions,
 )
+from chezaport.sports.services.prediction_backtest import walk_forward_backtest
 from chezaport.sports.services.prediction_engine import build_fixture_forecast
 
 router = APIRouter(tags=["sports"])
@@ -1792,6 +1793,7 @@ async def get_fixture_report(
     await session.commit()
     return report
 
+
 @router.get("/fixtures/{fixture_id}/intelligence")
 async def get_fixture_intelligence(fixture_id: str, session: SessionDep) -> dict[str, object]:
     """Return an auditable statistical forecast for a future scheduled fixture."""
@@ -1945,6 +1947,47 @@ async def _validate_competition_season(
     season = await session.get(Season, season_id)
     if competition is None or season is None or season.competition_id != competition_id:
         raise HTTPException(status_code=404, detail="Competition season not found")
+
+
+@router.get(
+    "/ops/prediction-backtest",
+    dependencies=[Depends(_require_sync_operator)],
+)
+async def get_prediction_backtest(
+    competition_id: str,
+    season_id: str,
+    session: SessionDep,
+) -> dict[str, object]:
+    """Run a chronological, admin-only evaluation over completed fixtures."""
+    await _validate_competition_season(session, competition_id, season_id)
+    fixtures = list(
+        (
+            await session.scalars(
+                select(Fixture)
+                .where(
+                    Fixture.competition_id == competition_id,
+                    Fixture.season_id == season_id,
+                    Fixture.status == "finished",
+                    Fixture.home_score.is_not(None),
+                    Fixture.away_score.is_not(None),
+                )
+                .order_by(Fixture.kickoff_at.asc(), Fixture.id.asc())
+                .limit(500)
+            )
+        ).all()
+    )
+    observations = [
+        {
+            "fixture_id": fixture.id,
+            "kickoff_at": fixture.kickoff_at,
+            "home_team_id": fixture.home_team_id,
+            "away_team_id": fixture.away_team_id,
+            "home_score": fixture.home_score,
+            "away_score": fixture.away_score,
+        }
+        for fixture in fixtures
+    ]
+    return walk_forward_backtest(observations)
 
 
 @router.get(
