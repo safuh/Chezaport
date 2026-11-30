@@ -179,7 +179,7 @@ The earlier publisher snippets supplied in chat contained these corrected identi
 The application previously contained seven unrelated hard-coded keys and generated /21 and
 /22 URLs from them. That was not a faithful implementation of the supplied snippet. The
 integration has now been reduced to one native container unit using the supplied /21 key.
-The old placeholder keys and /22 iframe loader are removed.
+The old placeholder keys and /22 iframe loader are removed. Unused legacy ad-delivery hosts were also removed from the homepage Content Security Policy; only the native-unit delivery host remains allowlisted for a future verified activation.
 
 The abscloud.org script is excluded because it is associated with a popunder format in
 published examples; the araplhn.org direct-link URL is excluded because it is an external

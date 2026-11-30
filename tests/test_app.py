@@ -36,8 +36,9 @@ def test_security_headers_are_applied_to_public_responses() -> None:
     assert "script-src 'self' 'unsafe-inline' https://bauval.org" in csp
     assert "style-src 'self' 'unsafe-inline'" in csp
     assert "frame-src 'self' https://bauval.org" in csp
-    assert "https://cdn.cloudvideosa.com" in csp
-    assert "https://cdn.storageimagedisplay.com" in csp
+    assert "static.nresystems.com" not in csp
+    assert "cdn.cloudvideosa.com" not in csp
+    assert "cdn.storageimagedisplay.com" not in csp
 
 
 def test_request_id_is_generated_and_returned() -> None:
