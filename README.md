@@ -75,18 +75,29 @@ in and the operator configures a valid publisher ID and the relevant ad-unit
 IDs. Automatic ads, pop-ups, interstitials, autoplay video, and forced redirects
 are deliberately disabled so advertisements do not interrupt match analysis.
 
-Set ADS_ENABLED=true, ADS_PROVIDER=adsense, ADSENSE_PUBLISHER_ID, and one or
-more ADSENSE_SLOT_* values in the protected runtime environment after the site
-has been approved by the advertising provider. Keep
-ADS_CONSENT_PLATFORM_READY=false until the required certified consent platform
-is integrated and verified. Google requires a Google-certified CMP integrated
-with the IAB TCF for personalized ads served to visitors in the EEA, UK, and
-Switzerland. The included preference dialog is not a certified CMP and does not
-replace that integration. Never commit publisher account credentials or private
-API keys. The public configuration endpoint is
-GET /api/v1/monetization/ads; the seller declaration is served at /ads.txt
-only when the integration is enabled. Advertising and privacy choices are
-available from the dashboard footer.
+The publisher ID may be configured independently of ad delivery so that
+`/ads.txt` is published while ads remain disabled. Keep `ADS_ENABLED=false` and
+`ADS_CONSENT_PLATFORM_READY=false` until Google has approved the site, ad units
+are configured, and the required consent platform is integrated and verified.
+Google requires a Google-certified CMP integrated with the IAB TCF for
+personalized ads served to visitors in the EEA, UK, and Switzerland. The included
+preference dialog is not a certified CMP and does not replace that integration.
+Google classifies sports picks and gambling-affiliate pages as restricted
+inventory; GRA approval does not override Google's publisher policies. Never
+commit publisher account credentials or private API keys. The public
+configuration endpoint is `GET /api/v1/monetization/ads`; the seller declaration
+is served at `/ads.txt` when a valid AdSense publisher ID is configured.
+
+Partner campaigns are stored as drafts and managed through admin-only endpoints:
+`GET/POST /api/v1/admin/partner-campaigns`,
+`POST /api/v1/admin/partner-campaigns/{id}/approve`, and
+`PATCH /api/v1/admin/partner-campaigns/{id}/status`. Approval requires a GRA
+advertisement approval reference, KFCB classification reference, and a
+validity window. Records are not publicly delivered by this API: audience-age
+verification, approved-creative matching, and public campaign delivery must be
+implemented and verified before any regulated campaign is displayed. The
+campaign table is intended for traceability and operational control, not as a
+substitute for regulatory approval.
 
 ## Public API
 
@@ -119,6 +130,9 @@ All product endpoints are under `/api/v1`.
 | GET | `/teams/head-to-head?... ` | Completed meetings between two teams |
 | GET | `/admin/users` | Admin-only, paginated user directory (no credential material) |
 | PATCH | `/admin/users/{user_id}/role` | Admin-only role changes with last-admin protection |
+| GET/POST | `/admin/partner-campaigns` | Admin-only partner campaign drafts and inventory |
+| POST | `/admin/partner-campaigns/{id}/approve` | Record GRA approval, KFCB classification, and validity window |
+| PATCH | `/admin/partner-campaigns/{id}/status` | Pause or expire a partner campaign |
 
 Standings use points, goal difference, goals scored, then team name as tie-break
 order. Only finished fixtures with both scores are counted. Squad membership is evaluated as of the requested date (or the current server
