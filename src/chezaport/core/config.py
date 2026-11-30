@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     public_api_rate_limit_per_minute: int = Field(default=120, ge=1, le=10_000)
     match_report_rate_limit_per_minute: int = Field(default=10, ge=1, le=1_000)
     ads_enabled: bool = False
-    ads_provider: Literal["none", "adsense"] = "none"
+    ads_provider: Literal["none", "adsense", "adsterra"] = "none"
     ads_consent_platform_ready: bool = False
     adsense_publisher_id: str | None = Field(default=None, pattern=r"^ca-pub-[0-9]{16}$")
     adsense_slot_top_banner: str | None = Field(default=None, pattern=r"^[0-9]{8,16}$")

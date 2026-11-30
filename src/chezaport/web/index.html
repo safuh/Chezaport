@@ -434,13 +434,29 @@
       showError($('teamContributions'),'Player contributions unavailable: '+error.message);
     }
   }
-  const AD_CONSENT_KEY='chezaport-ad-consent-v1';
+  const AD_CONSENT_KEY='chezaport-ad-consent-v2';
   let adConfig=null;
   function hideAdSlots(){document.querySelectorAll('[data-ad-placement]').forEach(slot=>{slot.classList.remove('is-active');slot.replaceChildren()})}
   function renderAdSlots(){
     if(!adConfig?.enabled||localStorage.getItem(AD_CONSENT_KEY)!=='granted')return;
     const placements=adConfig.slots||{};
     if(!Object.keys(placements).length)return;
+    if(adConfig.provider==='adsterra'){
+      const slot=document.querySelector('[data-ad-placement="in_feed"]');
+      if(!slot||document.querySelector('script[data-chezaport-adsterra-banner]'))return;
+      const label=textElement('span','ad-label','Advertisement');
+      const container=document.createElement('div');
+      container.id='container-5323d5e22c07dfb7cfda0e005164551e';
+      container.style.minHeight='100px';container.style.width='100%';
+      slot.replaceChildren(label,container);slot.classList.add('is-active');
+      const script=document.createElement('script');
+      script.async=true;script.fetchPriority='high';script.dataset.cfasync='false';
+      script.dataset.chezaportAdsterraBanner='true';
+      script.src='https://bauval.org/21/5323d5e22c07dfb7cfda0e005164551e';
+      script.onerror=()=>hideAdSlots();document.body.append(script);
+      return;
+    }
+    if(adConfig.provider!=='adsense')return;
     if(!document.querySelector('script[data-chezaport-adsense]')){
       const script=document.createElement('script');
       script.async=true;script.crossOrigin='anonymous';script.dataset.chezaportAdsense='true';

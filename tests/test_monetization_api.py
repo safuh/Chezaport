@@ -49,6 +49,36 @@ def test_ads_require_explicit_provider_enablement_and_publisher() -> None:
     assert body["automatic_ads"] is False
 
 
+def test_adsterra_exposes_only_the_in_page_banner_after_explicit_enablement() -> None:
+    settings = make_settings(
+        ads_enabled=True,
+        ads_provider="adsterra",
+        ads_consent_platform_ready=True,
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/v1/monetization/ads")
+
+    body = response.json()
+    assert body["enabled"] is True
+    assert body["provider"] == "adsterra"
+    assert body["publisher_id"] is None
+    assert body["slots"] == {"in_feed": "container-5323d5e22c07dfb7cfda0e005164551e"}
+    assert body["automatic_ads"] is False
+
+
+def test_adsterra_is_gated_by_user_consent_not_the_adsense_cmp_flag() -> None:
+    settings = make_settings(
+        ads_enabled=True,
+        ads_provider="adsterra",
+        ads_consent_platform_ready=False,
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/api/v1/monetization/ads")
+
+    assert response.json()["enabled"] is True
+    assert response.json()["consent_required"] is True
+
+
 def test_ads_txt_is_not_published_without_a_publisher_id() -> None:
     with TestClient(create_app(make_settings())) as client:
         response = client.get("/ads.txt")

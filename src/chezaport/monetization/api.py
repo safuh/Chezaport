@@ -13,22 +13,27 @@ router = APIRouter(tags=["Monetization"])
 async def get_ad_configuration(request: Request) -> dict[str, object]:
     """Return only the public configuration needed to render opted-in ad units."""
     settings = request.app.state.settings
+    adsense_ready = bool(settings.ads_provider == "adsense" and settings.adsense_publisher_id)
+    adsterra_ready = settings.ads_provider == "adsterra"
     enabled = bool(
         settings.ads_enabled
-        and settings.ads_provider == "adsense"
-        and settings.adsense_publisher_id
-        and settings.ads_consent_platform_ready
+        and ((adsense_ready and settings.ads_consent_platform_ready) or adsterra_ready)
     )
-    slots = {
-        "top_banner": settings.adsense_slot_top_banner,
-        "sidebar": settings.adsense_slot_sidebar,
-        "in_feed": settings.adsense_slot_in_feed,
-        "bottom_banner": settings.adsense_slot_bottom_banner,
-    }
+    if settings.ads_provider == "adsterra":
+        # One in-page unit only. Popunder/social-bar/direct-link codes are
+        # intentionally excluded from the first-party dashboard integration.
+        slots = {"in_feed": "container-5323d5e22c07dfb7cfda0e005164551e"}
+    else:
+        slots = {
+            "top_banner": settings.adsense_slot_top_banner,
+            "sidebar": settings.adsense_slot_sidebar,
+            "in_feed": settings.adsense_slot_in_feed,
+            "bottom_banner": settings.adsense_slot_bottom_banner,
+        }
     return {
         "enabled": enabled,
-        "provider": "adsense" if enabled else "none",
-        "publisher_id": settings.adsense_publisher_id if enabled else None,
+        "provider": settings.ads_provider if enabled else "none",
+        "publisher_id": settings.adsense_publisher_id if enabled and adsense_ready else None,
         "slots": {name: value for name, value in slots.items() if enabled and value},
         "consent_required": True,
         "consent_platform_ready": settings.ads_consent_platform_ready,
