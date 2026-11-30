@@ -198,9 +198,9 @@ creating the first administrator. See [security guidance](docs/SECURITY.md).
 The domain and ingestion services are provider-neutral. A read-only upstream
 football-data.org v4 adapter is implemented with normalized competition,
 season, team, fixture, match-report, event, and player-participation data,
-typed rate-limit/error handling, and mocked HTTP contract tests. The adapter is not enabled by default; configure
-`FOOTBALL_DATA_API_TOKEN` and `FOOTBALL_DATA_COMPETITION_CODES` in a protected
-runtime environment to register its competition routes. No token is needed for
+typed rate-limit/error handling, and mocked HTTP contract tests. The adapter is enabled when `FOOTBALL_DATA_API_TOKEN` is configured in a
+protected runtime environment. `FOOTBALL_DATA_COMPETITION_CODES` controls the
+competition catalogue imported by the application. No token is needed for
 local development or CI. To obtain the provider token, the project owner should create an application
 account on the official [football-data.org registration page](https://www.football-data.org/client/register).
 The provider states that a key is issued after successful registration and is
@@ -213,7 +213,9 @@ Add the token to your ignored local `.env` file:
 
 ```dotenv
 FOOTBALL_DATA_API_TOKEN=replace_with_the_private_token
-FOOTBALL_DATA_COMPETITION_CODES=["PL"]
+FOOTBALL_DATA_COMPETITION_CODES=["PL","CL","PD","BL1","SA","FL1","DED","PPL","BSA","ELC","CLI"]
+SPORTS_SYNC_ENABLED=true
+SPORTS_SYNC_INTERVAL_SECONDS=900
 ```
 
 The token is never committed or delivered to the browser. The provider's basic Free
@@ -233,20 +235,18 @@ uv run python -m chezaport.sports.sync --competition PL --since 2026-08-01
 
 The command syncs the configured competition catalogue, seasons, teams, and
 fixtures in one transaction; it aborts rather than committing partial ingestion
-if a record fails. For continuous fixture updates, use the watch mode:
-
-```bash
-uv run python -m chezaport.sports.sync --watch --interval-seconds 120
-```
-
-Watch mode performs a full import once, then refreshes only fixture records every
-120 seconds. Each fixture refresh includes the requested start date through
-one year ahead, so recent score/status corrections and scheduled fixtures can
-be picked up. The provider requires `dateFrom` and `dateTo` together. Keep it running in
-a separate terminal from `make run`, or manage it as a supervised worker in
-staging/production. The dashboard refreshes its view every 30 seconds; actual
-data freshness is bounded by the provider plan, worker interval, rate limits,
-and provider update cadence.
+if a record fails. When a provider token is configured, the application starts a supervised
+background synchronization task during startup. It imports the configured
+competition catalogue, current seasons, teams, historical results, and
+scheduled fixtures without blocking the web server from becoming ready. It
+then refreshes fixture records every 15 minutes by default. Configure
+`SPORTS_SYNC_ENABLED=false` to disable it or change
+`SPORTS_SYNC_INTERVAL_SECONDS` (minimum 300 seconds). The provider requires
+`dateFrom` and `dateTo` together; each refresh includes the preceding seven
+days through one year ahead so corrections and upcoming fixtures are captured.
+The dashboard refreshes its view every 30 seconds; actual freshness remains
+bounded by provider quotas and update cadence. The CLI watch mode remains
+available for local development and standalone worker deployments.
 
 For a one-off refresh after the initial catalogue import, run
 `uv run python -m chezaport.sports.sync --fixtures-only`. The provider documents

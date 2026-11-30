@@ -192,6 +192,10 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
         sports = client.get("/api/v1/sports")
         competitions = client.get("/api/v1/competitions", params={"sport_id": sport_id})
         fixtures = client.get("/api/v1/fixtures", params={"competition_id": competition_id})
+        upcoming_fixtures = client.get(
+            "/api/v1/fixtures",
+            params={"competition_id": competition_id, "upcoming_only": True},
+        )
         fixture_detail = client.get(f"/api/v1/fixtures/{fixtures.json()['items'][0]['id']}")
         fixture_intelligence = client.get(
             f"/api/v1/fixtures/{fixtures.json()['items'][0]['id']}/intelligence"
@@ -311,6 +315,9 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert fixtures.status_code == 200
     assert fixtures.json()["total"] == 4
     assert fixtures.json()["items"][0]["home_team_name"] == "Alpha FC"
+    assert upcoming_fixtures.status_code == 200
+    assert upcoming_fixtures.json()["total"] == 1
+    assert upcoming_fixtures.json()["items"][0]["status"] == "scheduled"
     assert fixture_detail.status_code == 200
     assert fixture_detail.json()["competition_name"] == "Sample League"
     assert fixture_detail.json()["season_name"] == "2026"

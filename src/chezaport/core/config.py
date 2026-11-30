@@ -47,7 +47,23 @@ class Settings(BaseSettings):
     access_token_minutes: int = Field(default=15, ge=1, le=1440)
     refresh_token_days: int = Field(default=30, ge=1, le=365)
     football_data_api_token: str | None = None
-    football_data_competition_codes: list[str] = Field(default_factory=lambda: ["PL"])
+    football_data_competition_codes: list[str] = Field(
+        default_factory=lambda: [
+            "PL",
+            "CL",
+            "PD",
+            "BL1",
+            "SA",
+            "FL1",
+            "DED",
+            "PPL",
+            "BSA",
+            "ELC",
+            "CLI",
+        ]
+    )
+    sports_sync_enabled: bool = True
+    sports_sync_interval_seconds: int = Field(default=900, ge=300, le=86_400)
     public_api_rate_limit_per_minute: int = Field(default=120, ge=1, le=10_000)
     match_report_rate_limit_per_minute: int = Field(default=10, ge=1, le=1_000)
     ads_enabled: bool = False

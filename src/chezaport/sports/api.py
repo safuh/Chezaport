@@ -1591,6 +1591,7 @@ async def list_fixtures(
     fixture_status: str | None = Query(default=None, alias="status"),
     from_date: datetime | None = None,
     to_date: datetime | None = None,
+    upcoming_only: bool = False,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> FixturePage:
@@ -1612,6 +1613,10 @@ async def list_fixtures(
         statement = statement.where(Fixture.kickoff_at >= from_date)
     if to_date is not None:
         statement = statement.where(Fixture.kickoff_at <= to_date)
+    if upcoming_only:
+        statement = statement.where(
+            Fixture.kickoff_at >= datetime.now(UTC), Fixture.status == "scheduled"
+        )
 
     count_statement = select(func.count()).select_from(statement.subquery())
     total = int(await session.scalar(count_statement) or 0)

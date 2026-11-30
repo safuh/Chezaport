@@ -61,3 +61,22 @@ def test_legacy_postgres_scheme_is_normalized_for_asyncpg() -> None:
     settings = Settings(database_url="postgres://user:secret@localhost:5432/chezaport")
 
     assert settings.database_url.startswith("postgresql+asyncpg://")
+
+
+def test_default_football_competition_coverage_is_multi_league() -> None:
+    settings = Settings(_env_file=None)
+    assert settings.football_data_competition_codes == [
+        "PL",
+        "CL",
+        "PD",
+        "BL1",
+        "SA",
+        "FL1",
+        "DED",
+        "PPL",
+        "BSA",
+        "ELC",
+        "CLI",
+    ]
+    assert settings.sports_sync_enabled is True
+    assert settings.sports_sync_interval_seconds == 900
