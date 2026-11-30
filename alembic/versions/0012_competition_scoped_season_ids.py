@@ -1,6 +1,6 @@
 """Make football-data.org season identifiers competition-scoped.
 
-Revision ID: 0012_competition_scoped_season_ids
+Revision ID: 0012_season_comp_scope
 Revises: 0011_partner_campaign_compliance
 """
 
@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0012_competition_scoped_season_ids"
+revision: str = "0012_season_comp_scope"
 down_revision: str | None = "0011_partner_campaign_compliance"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
