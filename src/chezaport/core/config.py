@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     database_pool_pre_ping: bool = True
     log_level: str = "INFO"
     log_json: bool = False
+    identity_observation_enabled: bool = False
+    trust_cloudflare_proxy_headers: bool = False
     cors_origins: list[str] = Field(default_factory=list)
     jwt_secret_key: str | None = Field(default=None, min_length=32)
     access_token_minutes: int = Field(default=15, ge=1, le=1440)
@@ -93,7 +95,13 @@ class Settings(BaseSettings):
         ]
     )
     cors_allow_headers: list[str] = Field(
-        default_factory=lambda: ["Authorization", "Content-Type", "X-Request-ID"]
+        default_factory=lambda: [
+            "Authorization",
+            "Content-Type",
+            "X-Request-ID",
+            "X-Test-Run-ID",
+            "X-Test-Profile",
+        ]
     )
 
     @field_validator("database_url", mode="before")

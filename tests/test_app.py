@@ -143,3 +143,100 @@ def test_dashboard_is_same_origin_and_contains_no_external_runtime_dependencies(
     assert "fetch(API+path" in response.text
     assert "https://cdn" not in response.text
     assert "betting" not in response.text.lower()
+
+
+def test_identity_observation_is_opt_in_and_does_not_trust_spoofed_ip(monkeypatch) -> None:
+    from chezaport.core import middleware
+
+    events = []
+
+    class CaptureLog:
+        def info(self, event, **fields):
+            events.append((event, fields))
+
+    monkeypatch.setattr(middleware, "log", CaptureLog())
+    settings = make_settings().model_copy(update={"identity_observation_enabled": True})
+    with TestClient(create_app(settings)) as client:
+        response = client.get(
+            "/api/health",
+            headers={
+                "CF-Connecting-IP": "203.0.113.77",
+                "X-Forwarded-For": "198.51.100.42",
+                "X-Test-Run-ID": "test-run-123",
+                "X-Test-Profile": "desktop",
+                "User-Agent": "synthetic-agent",
+                "Accept-Language": "en-KE,en;q=0.9",
+                "Sec-CH-UA": '"Chromium";v="131"',
+                "Sec-CH-UA-Mobile": "?0",
+                "Sec-CH-UA-Platform": '"Linux"',
+                "Sec-Fetch-Site": "same-origin",
+            },
+        )
+
+    assert response.status_code == 200
+    event, fields = events[-1]
+    assert event == "identity_observation"
+    assert fields["client_ip"] is None
+    assert fields["client_ip_trusted"] is False
+    assert fields["test_run_id"] == "test-run-123"
+    assert fields["test_profile"] == "desktop"
+    assert fields["user_agent"] == "synthetic-agent"
+    assert fields["accept_language"] == "en-KE,en;q=0.9"
+    assert fields["sec_ch_ua_mobile"] == "?0"
+    assert fields["sec_ch_ua_platform"] == '"Linux"'
+
+
+def test_identity_observation_trusts_cloudflare_ip_when_explicitly_enabled(monkeypatch) -> None:
+    from chezaport.core import middleware
+
+    events = []
+
+    class CaptureLog:
+        def info(self, event, **fields):
+            events.append((event, fields))
+
+    monkeypatch.setattr(middleware, "log", CaptureLog())
+    settings = make_settings().model_copy(
+        update={
+            "identity_observation_enabled": True,
+            "trust_cloudflare_proxy_headers": True,
+        }
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get(
+            "/api/health",
+            headers={"CF-Connecting-IP": "203.0.113.77"},
+        )
+
+    assert response.status_code == 200
+    event, fields = events[-1]
+    assert event == "identity_observation"
+    assert fields["client_ip"] == "203.0.113.77"
+    assert fields["client_ip_trusted"] is True
+
+
+def test_identity_observation_ignores_invalid_cloudflare_ip(monkeypatch) -> None:
+    from chezaport.core import middleware
+
+    events = []
+
+    class CaptureLog:
+        def info(self, event, **fields):
+            events.append((event, fields))
+
+    monkeypatch.setattr(middleware, "log", CaptureLog())
+    settings = make_settings().model_copy(
+        update={
+            "identity_observation_enabled": True,
+            "trust_cloudflare_proxy_headers": True,
+        }
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.get(
+            "/api/health",
+            headers={"CF-Connecting-IP": "not-an-ip"},
+        )
+
+    assert response.status_code == 200
+    assert events[-1][1]["client_ip"] is None
+    assert events[-1][1]["client_ip_trusted"] is False

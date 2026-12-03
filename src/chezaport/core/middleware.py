@@ -5,6 +5,7 @@ from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from dataclasses import dataclass
+from ipaddress import ip_address
 from math import ceil
 from time import monotonic, time
 from uuid import UUID, uuid4
@@ -17,6 +18,26 @@ from starlette.types import ASGIApp
 
 _REQUEST_ID_HEADER = "X-Request-ID"
 log = structlog.get_logger(__name__)
+
+
+def _bounded_header(request: Request, name: str, limit: int = 256) -> str | None:
+    """Read a bounded, non-secret diagnostic header."""
+    value = request.headers.get(name)
+    if not value:
+        return None
+    return value[:limit]
+
+
+def _trusted_cloudflare_ip(request: Request, enabled: bool) -> str | None:
+    """Return a parsed Cloudflare client IP only under explicit trusted-proxy config."""
+    if not enabled:
+        return None
+    value = _bounded_header(request, "CF-Connecting-IP", 64)
+    if not value:
+        return None
+    with suppress(ValueError):
+        return str(ip_address(value))
+    return None
 
 
 def _valid_request_id(value: str | None) -> str | None:
@@ -109,7 +130,18 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
-    """Attach a bounded request ID to every request and response."""
+    """Attach request IDs and optionally emit privacy-conscious identity telemetry."""
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        identity_observation_enabled: bool = False,
+        trust_cloudflare_proxy_headers: bool = False,
+    ) -> None:
+        super().__init__(app)
+        self.identity_observation_enabled = identity_observation_enabled
+        self.trust_cloudflare_proxy_headers = trust_cloudflare_proxy_headers
 
     async def dispatch(
         self,
@@ -144,6 +176,28 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             if request.url.scheme == "https":
                 response.headers.setdefault(
                     "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+                )
+            if self.identity_observation_enabled:
+                # Only trust CF-Connecting-IP when ingress is restricted to Cloudflare
+                # and the deployment explicitly enables this setting. Never infer a
+                # visitor IP from X-Forwarded-For supplied by an arbitrary client.
+                client_ip = _trusted_cloudflare_ip(request, self.trust_cloudflare_proxy_headers)
+                log.info(
+                    "identity_observation",
+                    client_ip=client_ip,
+                    client_ip_trusted=bool(client_ip),
+                    user_agent=_bounded_header(request, "User-Agent", 384),
+                    accept_language=_bounded_header(request, "Accept-Language", 128),
+                    sec_ch_ua=_bounded_header(request, "Sec-CH-UA", 256),
+                    sec_ch_ua_mobile=_bounded_header(request, "Sec-CH-UA-Mobile", 16),
+                    sec_ch_ua_platform=_bounded_header(request, "Sec-CH-UA-Platform", 64),
+                    sec_fetch_site=_bounded_header(request, "Sec-Fetch-Site", 32),
+                    cf_ray=_bounded_header(request, "CF-Ray", 128),
+                    test_run_id=_bounded_header(request, "X-Test-Run-ID", 128),
+                    test_profile=_bounded_header(request, "X-Test-Profile", 64),
+                    method=request.method,
+                    path=request.url.path,
+                    status_code=response.status_code,
                 )
             return response
         except Exception:

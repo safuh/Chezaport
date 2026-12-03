@@ -69,7 +69,11 @@ def create_app(
         public_requests_per_minute=resolved.public_api_rate_limit_per_minute,
         match_report_requests_per_minute=resolved.match_report_rate_limit_per_minute,
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(
+        RequestContextMiddleware,
+        identity_observation_enabled=resolved.identity_observation_enabled,
+        trust_cloudflare_proxy_headers=resolved.trust_cloudflare_proxy_headers,
+    )
     if resolved.cors_origins:
         app.add_middleware(
             CORSMiddleware,
