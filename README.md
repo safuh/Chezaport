@@ -201,7 +201,7 @@ current persisted `admin` role on every request. It protects `GET
 supports only `viewer`, `operator`, and `admin`, and prevents demotion of the
 last administrator. The user-list response never exposes password hashes. The
 trusted-shell role-management command remains the bootstrap/recovery path for
-creating the first administrator. See [security guidance](docs/SECURITY.md).
+creating the first administrator. See [security guidance](docs/SECURITY.md) and the [identity observation runbook](docs/IDENTITY_OBSERVATION.md).
 
 ## Data providers
 

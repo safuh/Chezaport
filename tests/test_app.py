@@ -240,3 +240,11 @@ def test_identity_observation_ignores_invalid_cloudflare_ip(monkeypatch) -> None
     assert response.status_code == 200
     assert events[-1][1]["client_ip"] is None
     assert events[-1][1]["client_ip_trusted"] is False
+
+
+def test_favicon_request_does_not_return_not_found() -> None:
+    with TestClient(create_app(make_settings())) as client:
+        response = client.get("/favicon.ico")
+
+    assert response.status_code == 204
+    assert response.content == b""

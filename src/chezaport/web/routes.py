@@ -3,7 +3,7 @@
 from importlib.resources import files
 
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 
 router = APIRouter(include_in_schema=False)
 
@@ -13,6 +13,12 @@ async def sports_dashboard() -> HTMLResponse:
     """Serve the same-origin dashboard; data remains sourced from the API."""
     page = files("chezaport.web").joinpath("index.html").read_text(encoding="utf-8")
     return HTMLResponse(page)
+
+
+@router.get("/favicon.ico", include_in_schema=False)
+async def favicon() -> Response:
+    """Return an empty favicon response instead of a browser-generated 404."""
+    return Response(status_code=204)
 
 
 @router.get("/ads.txt", response_class=PlainTextResponse, include_in_schema=False)
