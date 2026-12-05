@@ -65,15 +65,23 @@ This is a focused application threat model, not a complete infrastructure threat
 - Review exception handling and access logs at the deployment boundary for accidental credential disclosure.
 - Feed authentication failures, refresh-token replay/revocation events, and infrastructure alerts into the application's monitoring strategy as appropriate.
 
+### Optional request identity observation
+
+The HTTP middleware can emit a structured `identity_observation` event when `IDENTITY_OBSERVATION_ENABLED=true`. It records the request correlation ID (through structlog context), user agent, selected browser client-hint headers, accepted language, Cloudflare Ray ID, test run/profile headers, path, method, and status. A client IP is included only when the trusted Cloudflare proxy setting is enabled and the header contains a valid IP address. It does not record cookies, authorization headers, passwords, or request bodies.
+
+The middleware deliberately ignores `CF-Connecting-IP` by default. Set `TRUST_CLOUDFLARE_PROXY_HEADERS=true` only after origin ingress is restricted to trusted Cloudflare proxy infrastructure. Otherwise a direct client can forge this header. `X-Forwarded-For` is not treated as authoritative by this telemetry. Keep observation disabled unless needed, restrict log access, define a short retention period, and update the privacy notice before enabling it for production visitors.
+
 ## Controls intentionally outside this milestone
 
-The backbone currently does not provide a complete abuse-prevention or authorization policy. These remain explicit follow-up controls:
+The platform now provides persisted viewer/operator/admin roles and database-backed
+checks for operator synchronization and administrator user management. These
+are application-level roles, not a complete OAuth2 scope/permission framework.
+The following remain explicit release controls:
 
-- RBAC and OAuth2 scopes.
-- Rate limiting and abuse controls.
-- OpenTelemetry and metrics.
-- Structured identity audit events.
-- Secret scanning and SBOM/release provenance.
+- Rate limiting, login abuse controls, and account recovery workflows.
+- OpenTelemetry, service metrics, and operational alerting.
+- Durable centralized audit retention beyond structured application logs.
+- Secret scanning, SBOM generation, and release provenance.
 
 These controls should be implemented and verified before making stronger production-security claims for applications that require them.
 
