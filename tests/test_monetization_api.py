@@ -281,3 +281,15 @@ def test_affiliate_campaigns_are_disabled_by_default() -> None:
         response = client.get("/api/v1/monetization/affiliates", headers=GEO_HEADERS_KE)
 
     assert response.json() == {"enabled": False, "country": None, "placements": {}}
+
+
+def test_dashboard_exposes_both_partner_placement_groups_without_ops_panel() -> None:
+    with TestClient(create_app(make_settings())) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    assert 'data-affiliate-placement="match_predictions"' in response.text
+    assert 'data-affiliate-placement="megapari_match_predictions"' in response.text
+    assert 'data-affiliate-placement="megapari_homepage"' in response.text
+    assert 'id="dataQuality"' not in response.text
+    assert "Automated database integrity checks" not in response.text

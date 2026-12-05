@@ -51,13 +51,22 @@ async def validation_error_handler(
     request: Request,
     exc: RequestValidationError,
 ) -> JSONResponse:
+    # Never echo submitted values, passwords, tokens, or Pydantic context to clients.
+    safe_errors = [
+        {
+            "field": ".".join(str(part) for part in error.get("loc", ()) if part != "body"),
+            "message": error.get("msg", "Invalid value"),
+            "type": error.get("type", "value_error"),
+        }
+        for error in exc.errors()
+    ]
     return JSONResponse(
         status_code=422,
         content=_payload(
             request,
             "validation_error",
-            "Request validation failed",
-            exc.errors(),
+            "Please check the submitted information",
+            safe_errors,
         ),
     )
 

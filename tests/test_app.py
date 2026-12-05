@@ -248,3 +248,16 @@ def test_favicon_request_does_not_return_not_found() -> None:
 
     assert response.status_code == 204
     assert response.content == b""
+
+
+def test_validation_errors_do_not_echo_submitted_values() -> None:
+    secret_value = "do-not-reflect-this-value"
+    with TestClient(create_app(make_settings())) as client:
+        response = client.get("/api/v1/fixtures", params={"limit": secret_value})
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["error"]["code"] == "validation_error"
+    assert body["error"]["message"] == "Please check the submitted information"
+    assert secret_value not in response.text
+    assert all("input" not in item for item in body["error"]["details"])

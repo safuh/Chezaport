@@ -82,7 +82,10 @@ async def register(
         raise BackboneError("identifier_exists", "Identifier is already registered", 409) from exc
     except RegistrationError as exc:
         await session.rollback()
-        raise BackboneError("registration_error", str(exc)) from exc
+        raise BackboneError(
+            "registration_error",
+            "Unable to complete registration. Please check the details and try again.",
+        ) from exc
     except Exception:
         await session.rollback()
         raise

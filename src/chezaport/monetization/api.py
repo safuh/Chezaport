@@ -20,6 +20,11 @@ AFFILIATE_PLACEMENTS = {
     "fixture_analysis",
     "competition_page",
     "mobile_banner",
+    "megapari_homepage",
+    "megapari_match_predictions",
+    "megapari_fixture_analysis",
+    "megapari_competition_page",
+    "megapari_mobile_banner",
 }
 
 
