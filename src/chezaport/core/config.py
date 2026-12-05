@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     access_token_minutes: int = Field(default=15, ge=1, le=1440)
     refresh_token_days: int = Field(default=30, ge=1, le=365)
     football_data_api_token: str | None = None
+    telegram_bot_token: str | None = Field(default=None, min_length=20)
+    telegram_channel_id: str = "@ChezaPortMatchDesk"
+    public_site_url: str = "https://chezaport-web.onrender.com"
     football_data_competition_codes: list[str] = Field(
         default_factory=lambda: [
             "PL",

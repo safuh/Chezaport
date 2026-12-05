@@ -84,6 +84,15 @@ services:
           name: chezaport-web
           type: web
           envVarKey: FOOTBALL_DATA_API_TOKEN
+      - key: TELEGRAM_BOT_TOKEN
+        fromService:
+          name: chezaport-web
+          type: web
+          envVarKey: TELEGRAM_BOT_TOKEN
+      - key: TELEGRAM_CHANNEL_ID
+        value: "@ChezaPortMatchDesk"
+      - key: PUBLIC_SITE_URL
+        value: "https://chezaport-web.onrender.com"
       - key: FOOTBALL_DATA_COMPETITION_CODES
         value: '["PL"]'
 

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from chezaport.core.config import Settings, get_settings
 from chezaport.core.database import create_engine, create_session_factory, session_scope
+from chezaport.social.telegram_publisher import publish_digest_if_due
 from chezaport.sports.domain.enums import CanonicalEntityType
 from chezaport.sports.integrations.errors import ProviderConfigurationError
 from chezaport.sports.integrations.factory import build_sports_provider_registry
@@ -286,6 +287,7 @@ async def _run(
                             f"({type(exc).__name__}); will retry next cycle.",
                             flush=True,
                         )
+                    await publish_digest_if_due(client)
             elif fixtures_only:
                 reports = await synchronize_fixtures(
                     settings, session_factory, registry, competitions, since=since_at
