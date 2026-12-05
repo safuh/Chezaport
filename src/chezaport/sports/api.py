@@ -120,7 +120,7 @@ class SyncFreshnessRead(BaseModel):
     is_stale: bool
 
 
-@router.get("/ops/data-quality")
+@router.get("/ops/data-quality", dependencies=[Depends(_require_sync_operator)])
 async def get_data_quality(session: SessionDep) -> dict[str, object]:
     """Report measurable integrity issues in canonical sports records.
 
@@ -614,6 +614,7 @@ async def list_sync_runs(
 @router.get(
     "/ops/sync-freshness",
     response_model=list[SyncFreshnessRead],
+    dependencies=[Depends(_require_sync_operator)],
 )
 async def get_sync_freshness(
     session: SessionDep,

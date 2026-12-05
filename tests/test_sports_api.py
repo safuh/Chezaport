@@ -179,12 +179,23 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
         prepare_database()
     )
     settings = Settings(database_url=database_url)
-    app = create_app(settings)
+
+    async def allow_operator(token: str) -> bool:
+        return token == "test-operator"
+
+    app = create_app(settings, sync_operator_token_validator=allow_operator)
 
     with TestClient(app) as client:
         sync_runs = client.get("/api/v1/ops/sync-runs")
-        freshness = client.get("/api/v1/ops/sync-freshness")
-        data_quality = client.get("/api/v1/ops/data-quality")
+        freshness_unauthorized = client.get("/api/v1/ops/sync-freshness")
+        freshness = client.get(
+            "/api/v1/ops/sync-freshness",
+            headers={"Authorization": "Bearer test-operator"},
+        )
+        data_quality = client.get(
+            "/api/v1/ops/data-quality",
+            headers={"Authorization": "Bearer test-operator"},
+        )
         quality_issues = client.get("/api/v1/ops/data-quality/issues", params={"limit": 10})
         fixture_reconciliation = client.get("/api/v1/ops/reconciliation/fixtures")
         identity_reconciliation = client.get("/api/v1/ops/reconciliation/provider-identities")
@@ -280,6 +291,7 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     )
     assert future_analysis["team_selection"]["away"]["status"] == "unavailable"
     assert identity_reconciliation.status_code == 401
+    assert freshness_unauthorized.status_code == 401
     assert freshness.status_code == 200
     assert freshness.json()[0]["provider"] == "demo-provider"
     assert freshness.json()[0]["is_stale"] is True
@@ -293,14 +305,15 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert "View affected records" not in dashboard.text
     assert "/ops/data-quality/issues" not in dashboard.text
     assert "/ops/reconciliation/" not in dashboard.text
-    assert "Provider mappings with missing canonical records" in dashboard.text
-    assert "Past kick-off fixtures still marked scheduled" in dashboard.text
+    assert "Provider mappings with missing canonical records" not in dashboard.text
+    assert "Past kick-off fixtures still marked scheduled" not in dashboard.text
+    assert "Data quality" not in dashboard.text
     assert dashboard.status_code == 200
     assert "League table" in dashboard.text
     assert "Team intelligence" in dashboard.text
-    assert "/ops/sync-freshness" in dashboard.text
-    assert "display refresh 30s" in dashboard.text
-    assert "Football-Data.org API" in dashboard.text
+    assert "/ops/sync-freshness" not in dashboard.text
+    assert "display refresh 30s" not in dashboard.text
+    assert "Sports data supplied by third-party providers" in dashboard.text
     assert "Match centre" in dashboard.text
     assert "AI match analyst" in dashboard.text
     assert "/matchdays" in dashboard.text
@@ -454,7 +467,11 @@ def test_data_quality_detects_fixture_participant_sport_mismatch(tmp_path) -> No
         sync_operator_token_validator=allow_operator,
     )
     with TestClient(app) as client:
-        response = client.get("/api/v1/ops/data-quality")
+        unauthorized = client.get("/api/v1/ops/data-quality")
+        response = client.get(
+            "/api/v1/ops/data-quality",
+            headers={"Authorization": "Bearer test-operator"},
+        )
         issues = client.get(
             "/api/v1/ops/data-quality/issues",
             params={"limit": 2},
@@ -469,6 +486,7 @@ def test_data_quality_detects_fixture_participant_sport_mismatch(tmp_path) -> No
             headers={"Authorization": "Bearer invalid-token"},
         )
 
+    assert unauthorized.status_code == 401
     assert response.status_code == 200
     assert sync_runs.status_code == 200
     assert invalid_sync_runs.status_code == 403
