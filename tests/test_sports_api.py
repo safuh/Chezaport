@@ -315,7 +315,10 @@ def test_sports_read_api_and_analytics(tmp_path) -> None:
     assert "display refresh 30s" not in dashboard.text
     assert "Sports data supplied by third-party providers" in dashboard.text
     assert "Match centre" in dashboard.text
-    assert "AI match analyst" in dashboard.text
+    assert "Statistical match model" in dashboard.text
+    assert "AI match analyst" not in dashboard.text
+    assert "loadFreshness" not in dashboard.text
+    assert "API connected · freshness unavailable" not in dashboard.text
     assert "/matchdays" in dashboard.text
     assert "Matchday summaries" in dashboard.text
     assert "loadFixture" in dashboard.text
